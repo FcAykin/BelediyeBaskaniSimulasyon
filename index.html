@@ -242,7 +242,7 @@
         </defs>
 
         <!-- Deniz & Kıyı Arka Planı -->
-        <rect x="0" y="0" width="1200" height="680" fill="#bae6fd" />
+        <rect x="0" y="-135" width="1200" height="815" fill="#bae6fd" />
         <path d="M0,535 Q300,505 600,545 T1200,515 L1200,680 L0,680 Z" fill="#7dd3fc" opacity="0.65" />
         <path d="M0,575 Q300,550 600,585 T1200,560 L1200,680 L0,680 Z" fill="#38bdf8" opacity="0.5" />
 
@@ -474,11 +474,11 @@
       ];
 
       const EXTRA_DISTRICTS = [
-        { id: 8, name: 'Kuzeykent', color: '#0284c7', points: '120,545 315,530 305,635 120,635', cx: 215, cy: 585, plotOffset: 5 },
-        { id: 9, name: 'Zafer', color: '#9333ea', points: '335,535 585,545 585,635 335,635', cx: 460, cy: 588, plotOffset: 7 },
-        { id: 10, name: 'Batıkent', color: '#16a34a', points: '615,545 865,535 865,635 615,635', cx: 740, cy: 588, plotOffset: 9 },
-        { id: 11, name: 'Güneş', color: '#ea580c', points: '885,530 1080,545 1080,635 885,635', cx: 985, cy: 585, plotOffset: 11 }
-      ];
+{ id: 8, name: 'Kuzeykent', color: '#0284c7', points: '45,-100 325,-110 325,35 30,50', cx: 182, cy: -28, plotOffset: 5 },
+{ id: 9, name: 'Zafer', color: '#9333ea', points: '325,-110 605,-105 605,40 325,35', cx: 465, cy: -28, plotOffset: 7 },
+{ id: 10, name: 'Batıkent', color: '#16a34a', points: '605,-105 895,-115 895,30 605,40', cx: 750, cy: -28, plotOffset: 9 },
+{ id: 11, name: 'Güneş', color: '#ea580c', points: '895,-115 1150,-95 1165,55 895,30', cx: 1028, cy: -28, plotOffset: 11 }
+];
 
       // Üst ve alt yapı blokları 2'ye bölünerek toplam 12 tesis parseli oluşturuldu
       const BUILDING_PLOTS = [
@@ -499,7 +499,14 @@
         { x: 506, y: 416, w: 124, h: 124 },
         // Alt Sağ
         { x: 734, y: 416, w: 116, h: 124 },
-        { x: 860, y: 416, w: 116, h: 124 }
+        { x: 860, y: 416, w: 116, h: 124 },
+// Orta sıra
+{ x: 24, y: 246, w: 116, h: 74 },
+{ x: 150, y: 246, w: 116, h: 74 },
+{ x: 372, y: 246, w: 124, h: 74 },
+{ x: 506, y: 246, w: 124, h: 74 },
+{ x: 734, y: 246, w: 116, h: 74 },
+{ x: 860, y: 246, w: 116, h: 74 }
       ];
 
       const ISSUE_TEMPLATES = [
@@ -515,7 +522,8 @@
         { id: 'gym', name: 'Spor Salonu', cost: 12000, boost: 9, img: 'spor_salonu.jpg' },
         { id: 'culture', name: 'Kültür Merkezi', cost: 20000, boost: 13, img: 'kultur_merkezi.jpg' },
         { id: 'mall', name: 'AVM', cost: 28000, boost: 16, img: 'avm.jpg' },
-        { id: 'stadium', name: 'Stadyum', cost: 35000, boost: 20, img: 'stadyum.jpg' }
+        { id: 'stadium', name: 'Stadyum', cost: 35000, boost: 20, img: 'stadyum.jpg' },
+{ id: 'port', name: 'Liman', cost: 40000, boost: 25, coastal: true }
       ];
 
       const CITIZEN_NAMES = [
@@ -622,7 +630,7 @@
 
         spawnIssueInDistrict(state.districts[0].id);
         spawnIssueInDistrict(state.districts[3].id);
-        // İlk ay talep oluşturulmaz; ilk talep 2. ay sonunda gelir.
+        // İlk talep 3. ay sonunda gelir.
       }
 
       function updateHUD() {
@@ -672,9 +680,30 @@
         dLayer.innerHTML = '';
         lLayer.innerHTML = '';
         bLayer.innerHTML = '';
+    const north = state.districts.length > 8;
+    $('city-svg').setAttribute('viewBox', north ? '0 -135 1200 815' : '0 0 1200 680');
+    if (north) dLayer.innerHTML = '<path d="M20,-122 L1178,-128 L1178,60 L895,35 L605,45 L325,40 L20,55 Z" fill="url(#cityStreetPattern)"/>';
 
         state.districts.forEach((d) => {
-          const poly = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+      if (d.facilities.some((f) => f.id === 'port')) {
+        const port = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        port.setAttribute('transform', `translate(${d.cx}, 588)`);
+        port.style.cursor = 'pointer';
+        port.addEventListener('click', () => dispatchMotorcadeToDistrict(d.id));
+        port.innerHTML = `<rect x="-70" y="-50" width="18" height="84" fill="#a8a29e"/><rect x="-70" y="-6" width="140" height="14" fill="#a8a29e"/>
+          <path d="M-52,-6 V-48 H-8 M-18,-48 V-28" stroke="#f59e0b" stroke-width="7" fill="none"/>
+          <path d="M-35,20 H65 L48,48 H-20 Z" fill="#1e293b"/><rect x="-14" y="4" width="24" height="16" fill="#fff"/><rect x="16" y="9" width="34" height="11" fill="#dc2626"/>
+          <text y="68" text-anchor="middle" font-size="16" font-weight="900" fill="#0c4a6e">⚓ LİMAN</text>`;
+        bLayer.appendChild(port);
+      }
+      if (d.facilities.some((f) => f.pending > 0)) {
+        const coin = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        coin.setAttribute('transform', `translate(${d.cx + 46}, ${d.cy - 38})`);
+        coin.setAttribute('pointer-events', 'none');
+        coin.innerHTML = '<circle r="18" fill="#facc15" stroke="#fff" stroke-width="3.5"/><text y="7" text-anchor="middle" font-size="21" font-weight="900" fill="#713f12">₺</text>';
+        bLayer.appendChild(coin);
+      }
+      const poly = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
           poly.setAttribute('points', d.points);
           poly.setAttribute('fill', d.color);
           poly.setAttribute('fill-opacity', '0.78');
@@ -784,7 +813,15 @@
       }
 
       function getFacilitySVG(facId, x, y, w, h) {
-        const cx = x + w / 2, cy = y + h / 2;
+    const cx = x + w / 2, cy = y + h / 2;
+    if (facId === 'port') {
+      return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="#0ea5e9" stroke="#075985" stroke-width="2.5"/>
+      <rect x="${x+4}" y="${y+4}" width="${w-8}" height="40" fill="#a8a29e"/>
+      <path d="M${x+22} ${y+44} V${y+10} H${x+72} M${x+62} ${y+10} V${y+30}" stroke="#f59e0b" stroke-width="6" fill="none"/>
+      <rect x="${x+w-38}" y="${y+16}" width="13" height="13" fill="#dc2626"/><rect x="${x+w-23}" y="${y+16}" width="13" height="13" fill="#16a34a"/>
+      <path d="M${x+14} ${y+70} H${x+w-10} L${x+w-24} ${y+94} H${x+28} Z" fill="#1e293b"/>
+      <rect x="${x+32}" y="${y+56}" width="22" height="14" fill="#f8fafc"/><rect x="${x+58}" y="${y+60}" width="28" height="10" fill="#ea580c"/>`;
+    }
         if (facId === 'park') {
           return `
             <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="#4ade80" stroke="#166534" stroke-width="2.5"/>
@@ -834,7 +871,50 @@
         `;
       }
 
-      function renderStreetMap() {
+      const COASTAL_IDS = [4, 5, 6, 7];
+
+  function collectIncome(fac) {
+    const amount = fac.pending;
+    if (!amount) return;
+    fac.pending = 0;
+    state.budget += amount;
+    updateHUD();
+    renderStreetMap();
+    renderCityMap();
+    showToast(`${fac.name}: +${formatMoney(amount)} toplandı`, 'success');
+  }
+
+  // Sağa bakan araç; kasası sorun türüne göre değişir
+  function getTruckSVG(issue) {
+    const c = issue.truckColor;
+    const body = {
+      SU: `<rect x="-42" y="-20" width="50" height="30" rx="15" fill="${c}"/><path d="M-30 -20V10M-4 -20V10" stroke="#bae6fd" stroke-width="3"/>`,
+      KANAL: `<rect x="-42" y="-18" width="50" height="28" rx="12" fill="${c}"/><path d="M-42 -6 q-16 2 -10 20" stroke="#111827" stroke-width="5" fill="none"/>`,
+      'ÇÖP': `<path d="M-44 -12 L-34 -22 H8 V10 H-44 Z" fill="${c}"/><path d="M-34 -22 L-44 10" stroke="#14532d" stroke-width="4"/>`,
+      ELEK: `<rect x="-42" y="-8" width="50" height="18" rx="3" fill="${c}"/><path d="M-30 -8 L-4 -34" stroke="#475569" stroke-width="5"/><rect x="-10" y="-42" width="14" height="11" fill="#fde047" stroke="#475569" stroke-width="2"/>`,
+      YOL: `<path d="M-44 -20 H8 L2 10 H-38 Z" fill="${c}"/><path d="M-40 -20 q10 -12 22 -3 q12 -10 24 3 Z" fill="#292524"/>`
+    }[issue.type];
+    return `${body}
+      <path d="M10 -16 H28 L42 -3 V10 H10 Z" fill="${c}" stroke="#fff" stroke-width="2"/>
+      <path d="M15 -12 H27 L36 -3 H15 Z" fill="#e0f2fe"/>
+      <rect x="-44" y="9" width="88" height="6" rx="3" fill="#0f172a"/>
+      <circle cx="39" cy="4" r="3" fill="#fef08a"/><rect x="16" y="-22" width="9" height="6" rx="2" fill="#f97316" class="siren-r"/>
+      ${[-29, -10, 27].map((x) => `<circle cx="${x}" cy="16" r="8" fill="#0f172a" stroke="#cbd5e1" stroke-width="2"/><circle cx="${x}" cy="16" r="2.5" fill="#cbd5e1"/>`).join('')}
+      <circle cx="-18" cy="-4" r="10" fill="#fff"/><text x="-18" y="0" text-anchor="middle" font-size="12">${issue.icon}</text>`;
+  }
+
+  function getApartmentSVG(floors, w) {
+    const top = 98 - floors * 26;
+    let win = '';
+    for (let k = 0; k < floors; k++) {
+      [0.27, 0.45, 0.63].forEach((r) => { win += `<rect x="${w * r}" y="${top + 6 + k * 26}" width="${w * 0.1}" height="14" rx="2" fill="#bae6fd" stroke="#334155"/>`; });
+    }
+    return `<rect width="${w}" height="124" rx="10" fill="#bbf7d0" stroke="#166534" stroke-width="2"/>
+      <rect x="${w * 0.2}" y="${top}" width="${w * 0.6}" height="${floors * 26}" fill="#fdba74" stroke="#9a3412" stroke-width="2"/>
+      <path d="M${w * 0.15} ${top} L${w / 2} ${top - 16} L${w * 0.85} ${top} Z" fill="#b91c1c"/>${win}`;
+  }
+
+  function renderStreetMap() {
         const d = state.districts.find((x) => x.id === state.activeDistrictId);
         if (!d) return;
 
@@ -859,17 +939,21 @@
           plotsLayer.appendChild(rect);
         });
 
-        d.facilities.forEach((fac, i) => {
-          const plotIdx = (d.plotOffset + i) % BUILDING_PLOTS.length;
-          const p = BUILDING_PLOTS[plotIdx];
+        d.facilities.forEach((fac) => {
+const p = BUILDING_PLOTS[fac.plot];
           const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
-          const badgeW = Math.min(p.w - 10, 102);
+          const badgeW = fac.id === 'apt' ? p.w - 4 : Math.min(p.w - 10, 102);
           g.innerHTML = `
-            ${getFacilitySVG(fac.id, p.x, p.y, p.w, p.h)}
+            <g transform="translate(${p.x}, ${p.y}) scale(1, ${p.h / 124})">${fac.id === 'apt' ? getApartmentSVG(fac.floors, p.w) : getFacilitySVG(fac.id, 0, 0, p.w, 124)}</g>
             <rect x="${p.x + (p.w - badgeW)/2}" y="${p.y + p.h - 22}" width="${badgeW}" height="18" rx="9" fill="#0f172a" opacity="0.9"/>
-            <text x="${p.x + p.w/2}" y="${p.y + p.h - 9.5}" text-anchor="middle" fill="#f8fafc" font-size="9.5" font-weight="800">${fac.name}</text>
+            <text x="${p.x + p.w/2}" y="${p.y + p.h - 9.5}" text-anchor="middle" fill="#f8fafc" font-size="${fac.id === 'apt' ? 8.5 : 9.5}" font-weight="800">${fac.name}</text>
           `;
-          facLayer.appendChild(g);
+          if (fac.pending > 0) {
+      g.style.cursor = 'pointer';
+      g.innerHTML += `<g class="issue-float"><rect x="${p.x + p.w/2 - 40}" y="${p.y + 4}" width="80" height="24" rx="12" fill="#facc15" stroke="#fff" stroke-width="2.5"/><text x="${p.x + p.w/2}" y="${p.y + 20}" text-anchor="middle" font-size="11" font-weight="900" fill="#422006">💰 ${formatMoney(fac.pending)}</text></g>`;
+      g.addEventListener('click', () => collectIncome(fac));
+    }
+    facLayer.appendChild(g);
         });
 
         d.issues.forEach((issue) => {
@@ -952,17 +1036,12 @@
         state.activeRepair = issue.id;
         const layer = $('street-repair-layer');
         const startX = -50;
-        const targetX = issue.x - 30;
+        const targetX = issue.x - 68;
         const roadY = issue.y;
 
         layer.innerHTML = `
-          <g id="repair-truck" transform="translate(${startX}, ${roadY})">
-            <rect x="-24" y="-12" width="48" height="24" rx="5" fill="${issue.truckColor}" stroke="#f8fafc" stroke-width="2"/>
-            <rect x="8" y="-9" width="12" height="18" rx="2" fill="#e0f2fe"/>
-            <circle cx="-14" cy="12" r="4" fill="#0f172a"/>
-            <circle cx="14" cy="12" r="4" fill="#0f172a"/>
-          </g>
-        `;
+          <g id="repair-truck" transform="translate(${startX}, ${roadY})">${getTruckSVG(issue)}</g>
+      `;
 
         const truck = $('repair-truck');
         const driveStart = performance.now();
@@ -1011,13 +1090,14 @@
         if (state.requests.length >= 6) return;
         const d = state.districts[Math.floor(Math.random() * state.districts.length)];
         const person = CITIZEN_NAMES[Math.floor(Math.random() * CITIZEN_NAMES.length)];
-        const isTwoStory = Math.random() < 0.4;
-        state.requests.push({
-          id: requestIdCounter++,
-          person,
-          districtName: d.name,
-          floors: isTwoStory ? 2 : 1,
-          reward: isTwoStory ? 5000 : 3000
+        const floors = 1 + Math.floor(Math.random() * 3);
+    state.requests.push({
+      id: requestIdCounter++,
+      person,
+      districtId: d.id,
+      districtName: d.name,
+      floors,
+      reward: floors * 1000
         });
         updateHUD();
         showToast(`Yeni ev izni talebi: ${d.name} (${person})`, 'warn');
@@ -1038,18 +1118,40 @@
               </div>
               <div class="text-xs font-black text-emerald-300 mt-1">Belediye Geliri: +${formatMoney(r.reward)}</div>
             </div>
-            <button data-approve="${r.id}" type="button" class="shrink-0 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-extrabold text-white cursor-pointer transition">
-              Onayla
-            </button>
+            <div class="shrink-0 flex flex-col gap-2">
+        <button data-approve="${r.id}" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-extrabold text-white cursor-pointer transition">Onayla</button>
+        <button data-reject="${r.id}" type="button" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-xs font-extrabold text-white cursor-pointer transition">Reddet</button>
+      </div>
           </div>
         `).join('');
 
-        list.querySelectorAll('[data-approve]').forEach((btn) => {
+        list.querySelectorAll('[data-reject]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.requests = state.requests.filter((x) => x.id !== Number(btn.getAttribute('data-reject')));
+        updateHUD();
+        renderRequestsModal();
+        showToast('Talep reddedildi.', 'info');
+      });
+    });
+    list.querySelectorAll('[data-approve]').forEach((btn) => {
           btn.addEventListener('click', () => {
             const id = Number(btn.getAttribute('data-approve'));
             const req = state.requests.find((x) => x.id === id);
             if (!req) return;
-            state.budget += req.reward;
+        const d = state.districts.find((x) => x.id === req.districtId);
+        const used = d.facilities.map((f) => f.plot);
+        const free = BUILDING_PLOTS.map((_, i) => i).filter((i) => !used.includes(i));
+        if (!free.length) {
+          showToast(`${d.name} mahallesinde boş alan kalmadı!`, 'warn');
+          return;
+        }
+        // Liman için sahil sırası mümkün olduğunca boş bırakılır
+        const inland = free.filter((i) => i < 6 || i > 11);
+        const pool = inland.length ? inland : free;
+        const plot = pool[Math.floor(Math.random() * pool.length)];
+        d.facilities.push({ id: 'apt', name: `${req.person} Apartmanı`, floors: req.floors, cost: 0, pending: 0, plot });
+        if (state.activeDistrictId === d.id) renderStreetMap();
+        state.budget += req.reward;
             state.requests = state.requests.filter((x) => x.id !== id);
             updateHUD();
             renderRequestsModal();
@@ -1068,7 +1170,8 @@
           <div class="p-3 rounded-2xl bg-slate-900/90 border border-slate-700 flex items-center justify-between gap-3">
             <div>
               <div class="text-sm font-extrabold text-white">${f.name}</div>
-              <div class="text-xs text-emerald-300 font-bold">Memnuniyet: +%${f.boost}</div>
+              <div class="text-xs text-emerald-300 font-bold">Memnuniyet: +%${f.boost} (bir kez)</div>
+          <div class="text-xs text-amber-300">Aylık gelir: ${formatMoney(f.cost / 10)}${f.coastal ? '. Sadece sahil mahalleleri' : ''}</div>
             </div>
             <button data-build="${f.id}" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-extrabold text-white cursor-pointer">
               Kur (${formatMoney(f.cost)})
@@ -1087,13 +1190,25 @@
               showToast('Yetersiz bütçe!', 'danger');
               return;
             }
-            if (d.facilities.length >= BUILDING_PLOTS.length) {
-              showToast('Bu mahalledeki tüm tesis parselleri dolu!', 'warn');
-              return;
-            }
+            if (fac.coastal && !COASTAL_IDS.includes(d.id)) {
+          showToast('Liman yalnızca sahil kenarındaki mahallelere kurulur: Sahil, Çınaraltı, Kordon, Sanayi.', 'warn');
+          return;
+        }
+        if (fac.coastal && d.facilities.some((f) => f.id === 'port')) {
+          showToast('Bu mahallede zaten liman var.', 'warn');
+          return;
+        }
+        const used = d.facilities.map((f) => f.plot);
+        const order = fac.coastal ? [6, 7, 8, 9, 10, 11] : BUILDING_PLOTS.map((_, i) => (d.plotOffset + i) % BUILDING_PLOTS.length);
+        const plot = order.find((i) => !used.includes(i));
+        if (plot === undefined) {
+          showToast(fac.coastal ? 'Sahil sırasında boş parsel yok!' : 'Bu mahalledeki tüm tesis parselleri dolu!', 'warn');
+          return;
+        }
             state.budget -= fac.cost;
             state.approval = clamp(state.approval + fac.boost, 0, 100);
-            d.facilities.push(fac);
+            d.facilities.push({ ...fac, plot, pending: 0 });
+renderCityMap();
             updateHUD();
             if (state.activeDistrictId === d.id) renderStreetMap();
             showToast(`${d.name} mahallesine ${fac.name} kuruldu!`, 'success');
@@ -1152,15 +1267,53 @@
       function handleElectionEnd() {
         state.isRunning = false;
         clearTimers();
-        const won = state.approval >= 50;
-        const modal = $('modal-end');
+        const pct = Math.round(state.approval);
+    runElectionCount(pct, () => showElectionResult(pct > 50));
+  }
+
+  function runElectionCount(target, done) {
+    const screen = $('screen-election-intro');
+    screen.classList.remove('hidden');
+    screen.classList.add('flex');
+    $('counting-phase').classList.remove('hidden');
+    $('win-phase').classList.add('hidden');
+    let p = 0;
+    countVotesInterval = setInterval(() => {
+      p = Math.min(100, p + 2);
+      const you = Math.round(target + Math.sin(p / 7) * 9 * (1 - p / 100));
+      $('counting-bar').style.width = `${p}%`;
+      $('counting-pct').textContent = `%${p}`;
+      $('counting-votes-you').textContent = `%${you}`;
+      $('counting-votes-rival').textContent = `%${100 - you}`;
+      $('counting-status').textContent = p < 40 ? 'Sandıklar açılıyor...' : p < 80 ? 'Mahallelerden oylar geliyor...' : 'Son sandıklar sayılıyor...';
+      if (p === 100) {
+        clearInterval(countVotesInterval);
+        setTimeout(() => {
+          screen.classList.add('hidden');
+          screen.classList.remove('flex');
+          done();
+        }, 900);
+      }
+    }, 90);
+  }
+
+  function showElectionResult(won) {
+    const modal = $('modal-end');
+    if (won) {
+      for (let i = 0; i < 70; i++) {
+        const c = document.createElement('div');
+        c.style.cssText = `position:fixed;z-index:60;pointer-events:none;top:-12px;left:${Math.random() * 100}vw;width:8px;height:14px;background:hsl(${Math.random() * 360},90%,60%)`;
+        document.body.appendChild(c);
+        c.animate([{ transform: 'none' }, { transform: `translateY(105vh) rotate(${Math.random() * 900}deg)` }], { duration: 2000 + Math.random() * 1800, fill: 'forwards' }).onfinish = () => c.remove();
+      }
+    }
         modal.classList.remove('hidden');
         modal.classList.add('flex');
 
         if (!won) {
           $('end-emoji').textContent = '😔';
           $('end-title').textContent = 'Seçimi Kaybettiniz';
-          $('end-desc').textContent = `4 yıllık görev sonunda memnuniyet %${Math.round(state.approval)} kaldı (%50 barajı geçilemedi).`;
+          $('end-desc').textContent = `4 yıllık görev sonunda memnuniyet %${Math.round(state.approval)} kaldı (%50'nin üzerine çıkılamadı).`;
           $('btn-end-action').textContent = 'Yeni Oyun Başlat';
           $('btn-end-action').onclick = () => location.reload();
           return;
@@ -1168,7 +1321,7 @@
 
         if (state.term === 1) {
           $('end-emoji').textContent = '🎉';
-          $('end-title').textContent = 'Tebrikler! 2. Dönem Seçimini Kazandınız!';
+          $('end-title').textContent = 'Tebrikler! 2. kez seçimi kazandınız!';
           $('end-desc').textContent = `Halk size yeniden güvendi (%${Math.round(state.approval)}). Şehre 4 yeni mahalle eklendi! Aynı kurallarla yeni 4 yıla devam ediyorsunuz.`;
           $('btn-end-action').textContent = 'Yeni Döneme Başla (+4 Mahalle)';
           $('btn-end-action').onclick = () => {
@@ -1219,6 +1372,9 @@
             state.monthSecondsLeft = SECONDS_PER_MONTH;
             state.monthIndex++;
             state.monthsElapsed++;
+        state.districts.forEach((d) => d.facilities.forEach((f) => { f.pending += f.cost / 10; }));
+        renderCityMap();
+        if (state.activeDistrictId !== null) renderStreetMap();
             if (state.monthIndex >= 12) {
               state.monthIndex = 0;
               state.year++;
@@ -1228,8 +1384,8 @@
                 return;
               }
             }
-            // İlk ay talep yok; sonrasında 2 ayda 1 talep gelir
-            if (state.monthsElapsed >= 2 && state.monthsElapsed % 2 === 0) {
+            // 3 ayda 1 talep gelir
+            if (state.monthsElapsed % 3 === 0) {
               spawnCitizenRequest();
             }
           }
