@@ -1,0 +1,1738 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Belediye Başkanı Simülasyonu</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            user-select: none;
+            -webkit-user-select: none;
+            overflow-x: hidden;
+        }
+        @keyframes pulseBadge {
+            0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.75); }
+            50% { transform: scale(1.12); box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
+        }
+        .alert-badge {
+            animation: pulseBadge 1.5s infinite;
+        }
+        @keyframes floatMarker {
+            0%, 100% { transform: translate(-50%, -50%) translateY(0px); }
+            50% { transform: translate(-50%, -50%) translateY(-5px); }
+        }
+        .issue-marker {
+            animation: floatMarker 2s ease-in-out infinite;
+        }
+        .issue-marker:hover {
+            animation: none;
+            transform: translate(-50%, -50%) scale(1.15);
+        }
+        @keyframes rippleWater {
+            0% { transform: scale(0.8); opacity: 0.9; }
+            100% { transform: scale(1.9); opacity: 0; }
+        }
+        .water-ripple {
+            animation: rippleWater 1.5s infinite ease-out;
+        }
+        @keyframes toxicBubble {
+            0%, 100% { transform: scale(0.95); opacity: 0.85; }
+            50% { transform: scale(1.25); opacity: 0.4; }
+        }
+        .sewer-glow {
+            animation: toxicBubble 1.8s infinite ease-in-out;
+        }
+        #social-media-banner {
+            opacity: 0;
+            transform: translate(-50%, 14px);
+            transition: opacity 0.4s ease, transform 0.4s ease;
+            pointer-events: none;
+        }
+        #social-media-banner.show {
+            opacity: 1;
+            transform: translate(-50%, 0);
+        }
+        @keyframes crisisGlow {
+            0%, 100% { box-shadow: inset 0 0 0 0 rgba(220, 38, 38, 0); }
+            50% { box-shadow: inset 0 0 36px 6px rgba(220, 38, 38, 0.35); }
+        }
+        .crisis-border {
+            animation: crisisGlow 2s infinite;
+        }
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 8px;
+            border-radius: 999px;
+            background: #e2e8f0;
+            outline: none;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: #2563eb;
+            cursor: pointer;
+            border: 3px solid #ffffff;
+            box-shadow: 0 2px 6px rgba(37, 99, 235, 0.4);
+        }
+        .district-group {
+            cursor: pointer;
+            transition: filter 0.2s ease, opacity 0.2s ease;
+        }
+        .district-group:hover .district-shape {
+            filter: brightness(1.08) drop-shadow(0 6px 12px rgba(15, 23, 42, 0.28));
+            stroke-width: 7;
+        }
+        .district-shape {
+            transition: filter 0.2s ease, stroke-width 0.2s ease;
+        }
+        @keyframes sirenRed {
+            0%, 49% { opacity: 1; }
+            50%, 100% { opacity: 0.15; }
+        }
+        @keyframes sirenBlue {
+            0%, 49% { opacity: 0.15; }
+            50%, 100% { opacity: 1; }
+        }
+        .siren-red {
+            animation: sirenRed 0.26s infinite;
+        }
+        .siren-blue {
+            animation: sirenBlue 0.26s infinite;
+        }
+    </style>
+</head>
+<body class="bg-slate-900 text-slate-800 min-h-screen flex flex-col">
+
+    <!-- ==================== 1. GİRİŞ EKRANI ==================== -->
+    <div id="start-screen" class="fixed inset-0 z-50 flex items-center justify-center bg-gradient-to-br from-slate-900 via-blue-950 to-emerald-950 p-4">
+        <div class="bg-white/10 backdrop-blur-xl border border-white/20 rounded-3xl p-8 md:p-12 max-w-xl w-full text-center shadow-2xl">
+            <div class="inline-flex items-center justify-center w-20 h-20 rounded-2xl bg-gradient-to-tr from-amber-400 to-yellow-300 text-4xl shadow-lg mb-6">
+                🏛️
+            </div>
+            <h1 class="text-3xl md:text-4xl font-extrabold text-white tracking-tight mb-4 leading-tight">
+                Tebrikler Belediye Başkanı seçildiniz
+            </h1>
+            <p class="text-slate-200 text-base md:text-lg leading-relaxed mb-8">
+                8 mahalleli şehrimizin sokak sorunlarını çözün, yeni tesisler inşa ederek şehri geliştirin ve 4 yıl sonunda seçimleri kazanmak için halkın memnuniyetini yüksek tutun.
+            </p>
+            <div class="grid grid-cols-3 gap-3 mb-8 text-xs md:text-sm text-slate-200">
+                <div class="bg-white/10 rounded-xl p-3">
+                    <div class="text-xl mb-1">💰</div>
+                    <div class="font-bold text-white">2.000 ₺</div>
+                    <div class="opacity-75">Başlangıç Kasası</div>
+                </div>
+                <div class="bg-white/10 rounded-xl p-3">
+                    <div class="text-xl mb-1">📅</div>
+                    <div class="font-bold text-white">4 Yıl</div>
+                    <div class="opacity-75">Görev Süresi</div>
+                </div>
+                <div class="bg-white/10 rounded-xl p-3">
+                    <div class="text-xl mb-1">⏱️</div>
+                    <div class="font-bold text-white">01:00</div>
+                    <div class="opacity-75">Vergi Sayacı</div>
+                </div>
+            </div>
+            <button id="btn-start-game" type="button" onclick="window.__startGame && window.__startGame()" class="w-full py-4 px-8 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-white font-bold text-lg shadow-lg transition transform hover:scale-[1.02] active:scale-[0.98] cursor-pointer">
+                Göreve Başla
+            </button>
+        </div>
+    </div>
+
+    <!-- ==================== 2. ANA OYUN ARAYÜZÜ ==================== -->
+    <div id="game-app" class="hidden flex-col min-h-screen bg-slate-100">
+
+        <!-- ÜST DURUM ÇUBUĞU (HUD) -->
+        <header class="bg-white border-b border-slate-200 shadow-sm sticky top-0 z-30">
+            <div class="max-w-7xl mx-auto px-3 py-2.5 md:px-6 md:py-3 flex flex-wrap items-center justify-between gap-2 md:gap-4">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center text-xl shadow-sm shrink-0">
+                        🏛️
+                    </div>
+                    <div>
+                        <div class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider leading-tight">Belediye Yönetimi</div>
+                        <div class="text-xs md:text-sm font-bold text-slate-800 flex items-center gap-1.5">
+                            <span>Sonraki Vergi:</span>
+                            <span id="hud-tax-timer" class="text-blue-600 font-extrabold bg-blue-50 px-1.5 py-0.5 rounded">01:00</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2 md:gap-3 flex-1 justify-center flex-wrap">
+                    <div class="bg-indigo-50 border border-indigo-200 rounded-xl px-3 py-1.5 md:px-3.5 md:py-2 flex items-center gap-2 min-w-[130px]">
+                        <span class="text-lg md:text-xl">📅</span>
+                        <div class="flex-1">
+                            <div id="hud-date" class="text-xs md:text-sm font-extrabold text-indigo-900 leading-tight whitespace-nowrap">Ocak - 1. Yıl</div>
+                            <div class="w-full h-1.5 bg-indigo-200 rounded-full overflow-hidden mt-1" title="Sonraki aya kalan süre">
+                                <div id="hud-month-bar" class="h-full bg-indigo-600 transition-all duration-1000 linear rounded-full" style="width: 0%;"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-1.5 md:px-4 md:py-2 flex items-center gap-2">
+                        <span class="text-lg md:text-xl">💰</span>
+                        <div>
+                            <div class="text-[10px] md:text-xs font-semibold text-emerald-700 uppercase">Belediye Kasası</div>
+                            <div id="hud-money" class="text-sm md:text-lg font-extrabold text-emerald-900 leading-none">2.000 ₺</div>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 md:px-4 md:py-2 flex items-center gap-2 min-w-[145px] md:min-w-[185px]">
+                        <span id="hud-mood-emoji" class="text-lg md:text-xl">😐</span>
+                        <div class="flex-1">
+                            <div class="flex justify-between text-[10px] md:text-xs font-semibold text-slate-600 mb-1">
+                                <span>Memnuniyet</span>
+                                <span id="hud-satisfaction-val" class="font-extrabold text-slate-900">%50</span>
+                            </div>
+                            <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+                                <div id="hud-satisfaction-bar" class="h-full bg-amber-500 transition-all duration-500 rounded-full" style="width: 50%;"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <button id="btn-open-dev" type="button" class="px-3 py-2 md:px-4 md:py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-semibold text-xs md:text-sm shadow-sm flex items-center gap-1.5 transition active:scale-95 cursor-pointer">
+                        <span>🏗️</span>
+                        <span>Gelişim</span>
+                    </button>
+                    <button id="btn-open-taxes" type="button" class="px-3 py-2 md:px-4 md:py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs md:text-sm shadow-sm flex items-center gap-1.5 transition active:scale-95 cursor-pointer">
+                        <span>📊</span>
+                        <span>Vergileri Düzenle</span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- ANA İÇERİK -->
+        <main class="flex-1 p-2 sm:p-4 md:p-5 flex flex-col items-center justify-center">
+
+            <!-- 3. GENİŞ 2D SVG ŞEHİR HARİTASI -->
+            <section id="city-map-view" class="w-full max-w-[1440px] bg-white rounded-3xl shadow-xl border border-slate-200 overflow-hidden">
+                <div class="px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <h2 class="text-base md:text-lg font-extrabold text-slate-800">Geniş Şehir Haritası</h2>
+                        <p class="text-xs text-slate-500">Kırmızı ünlem (!) rozeti olan mahallelerde çözülmemiş sorunlar vardır. İncelemek için renkli mahalle bölgesine tıklayın.</p>
+                    </div>
+                    <span class="text-xs font-bold bg-blue-50 text-blue-700 px-3 py-1 rounded-full border border-blue-200">
+                        8 Mahalle
+                    </span>
+                </div>
+
+                <div class="relative w-full bg-[#cfe8f3] overflow-hidden">
+                    <svg id="city-svg-map" viewBox="0 0 1200 680" class="w-full h-auto block select-none" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <filter id="labelShadow" x="-20%" y="-20%" width="140%" height="140%">
+                                <feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#0f172a" flood-opacity="0.55" />
+                                <rect x="64" y="64" width="48" height="48" rx="4" fill="#cbd5e1" />
+                                <rect x="70" y="70" width="22" height="14" rx="2" fill="#94a3b8" opacity="0.5" />
+                                <rect x="70" y="90" width="36" height="14" rx="2" fill="#94a3b8" opacity="0.42" />
+                                <!-- Ara sokak çizgileri -->
+                                <path d="M0,48 L120,48 M56,0 L56,120 M0,116 L120,116 M116,0 L116,120" stroke="#f8fafc" stroke-width="5" />
+                                <path d="M0,48 L120,48 M56,0 L56,120" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4,4" opacity="0.5" />
+                            </pattern>
+                        </defs>
+
+                        <!-- Deniz & Kıyı Arka Planı -->
+                        <rect x="0" y="0" width="1200" height="680" fill="#bae6fd" />
+                        <path d="M0,535 Q300,505 600,545 T1200,515 L1200,680 L0,680 Z" fill="#7dd3fc" opacity="0.65" />
+                        <path d="M0,575 Q300,550 600,585 T1200,560 L1200,680 L0,680 Z" fill="#38bdf8" opacity="0.5" />
+
+                        <!-- Flu Şehir Silüeti & Sokak Ağı (Mahalle renklerinin altında) -->
+                        <g id="svg-city-silhouette" filter="url(#cityBlur)" opacity="0.88" pointer-events="none">
+                            <path d="M 22,42 L 1175,28 L 1178,512 Q 980,552 745,552 Q 490,548 330,522 Q 175,552 32,518 Z" fill="url(#cityStreetPattern)" />
+                            <!-- Ana bulvarlar ve kavşaklar -->
+                            <path d="M 20,295 Q 320,275 605,305 T 1180,285" stroke="#ffffff" stroke-width="12" fill="none" opacity="0.85" />
+                            <path d="M 325,35 L 345,525" stroke="#ffffff" stroke-width="8" fill="none" opacity="0.72" />
+                            <path d="M 895,30 L 875,525" stroke="#ffffff" stroke-width="8" fill="none" opacity="0.72" />
+                            <!-- Kavşak çemberleri -->
+                            <circle cx="342" cy="281" r="20" fill="#cbd5e1" stroke="#ffffff" stroke-width="6" />
+                            <circle cx="882" cy="289" r="20" fill="#cbd5e1" stroke="#ffffff" stroke-width="6" />
+                        </g>
+
+                        <!-- Komşu Mahalle Bölgeleri (Yarı saydam, JS ile doldurulur) -->
+                        <g id="svg-districts-layer"></g>
+
+                        <!-- Hafif Ana Yol / Bulvar ve Nehir Detayları (Tıklamayı engellemez) -->
+                        <g pointer-events="none">
+                            <path d="M600,0 C622,120 578,240 608,350 C628,425 595,485 600,565" stroke="#38bdf8" stroke-width="11" fill="none" opacity="0.55" stroke-linecap="round"/>
+                            <path d="M600,0 C622,120 578,240 608,350 C628,425 595,485 600,565" stroke="#e0f2fe" stroke-width="2" stroke-dasharray="10,10" fill="none" opacity="0.65" />
+                            <path d="M25,295 Q320,275 605,305 T1175,285" stroke="#0f172a" stroke-width="5" fill="none" opacity="0.22" stroke-linecap="round"/>
+                            <path d="M25,295 Q320,275 605,305 T1175,285" stroke="#ffffff" stroke-width="1.8" stroke-dasharray="14,12" fill="none" opacity="0.7" />
+                        </g>
+
+                        <!-- Mahalle İsimleri (JS ile doldurulur) -->
+                        <g id="svg-labels-layer"></g>
+
+                        <!-- En Üst Katman: Kırmızı Ünlem (!) Uyarı Rozetleri (JS ile doldurulur) -->
+                        <g id="svg-alerts-layer" pointer-events="none"></g>
+
+                        <!-- Merkez Başkanlık Ofisi Binası (Beyaz Saray Tasarımı) -->
+                        <g id="svg-city-hall-layer" pointer-events="none" transform="translate(600, 290)">
+                            <!-- Dış çevre avlusu & gölge -->
+                            <ellipse cx="0" cy="4" rx="82" ry="44" fill="#0f172a" opacity="0.22" />
+                            <!-- Sol ve Sağ Kanatlar -->
+                            <rect x="-74" y="-22" width="148" height="44" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2.5" />
+                            <!-- Ön Revak (Portico) & Sütunlar -->
+                            <rect x="-32" y="-30" width="64" height="54" rx="4" fill="#ffffff" stroke="#94a3b8" stroke-width="2" />
+                            <polygon points="-38,-30 0,-46 38,-30" fill="#f1f5f9" stroke="#94a3b8" stroke-width="2" stroke-linejoin="round" />
+                            <line x1="-22" y1="-26" x2="-22" y2="20" stroke="#cbd5e1" stroke-width="3.5" />
+                            <line x1="-11" y1="-26" x2="-11" y2="20" stroke="#cbd5e1" stroke-width="3.5" />
+                            <line x1="0" y1="-26" x2="0" y2="20" stroke="#cbd5e1" stroke-width="3.5" />
+                            <line x1="11" y1="-26" x2="11" y2="20" stroke="#cbd5e1" stroke-width="3.5" />
+                            <line x1="22" y1="-26" x2="22" y2="20" stroke="#cbd5e1" stroke-width="3.5" />
+                            <!-- Kubbe -->
+                            <path d="M -18,-42 A 18,16 0 0,1 18,-42 Z" fill="#ffffff" stroke="#94a3b8" stroke-width="2" />
+                            <line x1="0" y1="-58" x2="0" y2="-66" stroke="#b45309" stroke-width="2.5" />
+                            <!-- Etiket -->
+                            <rect x="-56" y="14" width="112" height="17" rx="5" fill="#0f172a" opacity="0.92" />
+                            <text x="0" y="25.5" text-anchor="middle" fill="#f8fafc" font-size="9.5" font-weight="800" font-family="Inter, sans-serif">BAŞKANLIK OFİSİ</text>
+                        </g>
+
+                        <!-- Çakarlı Siyah Makam Aracı Katmanı -->
+                        <g id="svg-official-car-layer" pointer-events="none"></g>
+                    </svg>
+                </div>
+            </section>
+
+            <!-- 4. MAHALLE 2D SOKAK HARİTASI GÖRÜNÜMÜ -->
+            <section id="street-map-view" class="hidden w-full max-w-6xl bg-white rounded-3xl shadow-xl border border-slate-200 overflow-hidden">
+                <div class="px-4 py-3.5 md:px-6 md:py-4 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                        <button id="btn-back-to-map" type="button" class="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 font-bold text-xs md:text-sm shadow-sm flex items-center gap-1.5 transition cursor-pointer">
+                            <span>←</span>
+                            <span>Şehir Haritasına Dön</span>
+                        </button>
+                        <div>
+                            <h2 id="street-view-title" class="text-lg md:text-xl font-extrabold text-slate-900">Mahalle Adı</h2>
+                            <p class="text-xs text-slate-500">Sokak üzerindeki sorunlara tıklayarak çözün veya tesis inşa edin.</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button id="btn-street-dev" type="button" class="px-3.5 py-1.5 rounded-full bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs md:text-sm shadow-sm flex items-center gap-1 transition cursor-pointer">
+                            <span>🏗️</span>
+                            <span>Tesis İnşa Et</span>
+                        </button>
+                        <div id="street-issue-count" class="text-xs md:text-sm font-bold px-3.5 py-1.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200">
+                            Aktif Sorun: 0
+                        </div>
+                    </div>
+                </div>
+
+                <div class="relative w-full aspect-[16/10] md:aspect-[16/9] bg-[#c7dfb8] overflow-hidden select-none">
+                    <svg viewBox="0 0 1000 580" class="w-full h-full object-cover" xmlns="http://www.w3.org/2000/svg">
+                        <rect x="0" y="0" width="1000" height="580" fill="#cde3be" />
+                        <rect x="20" y="20" width="195" height="150" rx="14" fill="#b7d9a3" />
+                        <rect x="785" y="405" width="195" height="155" rx="14" fill="#b7d9a3" />
+
+                        <rect x="0" y="185" width="1000" height="90" fill="#cbd5e1" />
+                        <rect x="0" y="380" width="1000" height="90" fill="#cbd5e1" />
+                        <rect x="235" y="0" width="85" height="580" fill="#cbd5e1" />
+                        <rect x="675" y="0" width="85" height="580" fill="#cbd5e1" />
+
+                        <rect x="0" y="200" width="1000" height="60" fill="#334155" />
+                        <line x1="0" y1="230" x2="1000" y2="230" stroke="#f8fafc" stroke-width="3" stroke-dasharray="24,18" />
+                        <rect x="0" y="395" width="1000" height="60" fill="#334155" />
+                        <line x1="0" y1="425" x2="1000" y2="425" stroke="#f8fafc" stroke-width="3" stroke-dasharray="24,18" />
+                        <rect x="250" y="0" width="55" height="580" fill="#334155" />
+                        <line x1="277" y1="0" x2="277" y2="580" stroke="#f8fafc" stroke-width="3" stroke-dasharray="20,16" />
+                        <rect x="690" y="0" width="55" height="580" fill="#334155" />
+                        <line x1="717" y1="0" x2="717" y2="580" stroke="#f8fafc" stroke-width="3" stroke-dasharray="20,16" />
+
+                        <g fill="#f1f5f9">
+                            <rect x="256" y="189" width="8" height="10"/><rect x="270" y="189" width="8" height="10"/><rect x="284" y="189" width="8" height="10"/>
+                            <rect x="696" y="189" width="8" height="10"/><rect x="710" y="189" width="8" height="10"/><rect x="724" y="189" width="8" height="10"/>
+                            <rect x="256" y="384" width="8" height="10"/><rect x="270" y="384" width="8" height="10"/><rect x="284" y="384" width="8" height="10"/>
+                            <rect x="696" y="384" width="8" height="10"/><rect x="710" y="384" width="8" height="10"/><rect x="724" y="384" width="8" height="10"/>
+                        </g>
+
+                        <g stroke="#475569" stroke-width="2">
+                            <rect x="35" y="35" width="90" height="115" rx="6" fill="#fef3c7" />
+                            <rect x="138" y="55" width="75" height="95" rx="6" fill="#dbeafe" />
+                            <rect x="340" y="30" width="105" height="125" rx="6" fill="#fee2e2" />
+                            <rect x="460" y="45" width="95" height="110" rx="6" fill="#e0e7ff" />
+                            <rect x="570" y="30" width="88" height="125" rx="6" fill="#ffedd5" />
+                            <rect x="780" y="35" width="100" height="120" rx="6" fill="#f1f5f9" />
+                            <rect x="892" y="50" width="80" height="105" rx="6" fill="#d1fae5" />
+                        </g>
+                        <g stroke="#475569" stroke-width="2">
+                            <rect x="40" y="290" width="165" height="72" rx="6" fill="#e2e8f0" />
+                            <rect x="345" y="292" width="115" height="70" rx="6" fill="#fef08a" />
+                            <rect x="480" y="292" width="165" height="70" rx="6" fill="#bfdbfe" />
+                            <rect x="785" y="290" width="175" height="72" rx="6" fill="#fed7aa" />
+                        </g>
+                        <g stroke="#475569" stroke-width="2">
+                            <rect x="45" y="488" width="150" height="68" rx="6" fill="#fbcfe8" />
+                            <rect x="350" y="488" width="130" height="68" rx="6" fill="#c7d2fe" />
+                            <rect x="500" y="488" width="145" height="68" rx="6" fill="#bbf7d0" />
+                            <rect x="795" y="488" width="160" height="68" rx="6" fill="#fde68a" />
+                        </g>
+
+                        <g>
+                            <circle cx="22" cy="175" r="14" fill="#15803d"/><circle cx="19" cy="172" r="9" fill="#22c55e"/>
+                            <circle cx="222" cy="175" r="13" fill="#15803d"/><circle cx="219" cy="172" r="8" fill="#22c55e"/>
+                            <circle cx="662" cy="175" r="14" fill="#15803d"/><circle cx="659" cy="172" r="9" fill="#22c55e"/>
+                            <circle cx="972" cy="175" r="15" fill="#15803d"/><circle cx="969" cy="172" r="9" fill="#22c55e"/>
+                            <circle cx="22" cy="472" r="14" fill="#15803d"/><circle cx="19" cy="469" r="9" fill="#22c55e"/>
+                            <circle cx="332" cy="472" r="13" fill="#15803d"/><circle cx="329" cy="469" r="8" fill="#22c55e"/>
+                            <circle cx="662" cy="472" r="14" fill="#15803d"/><circle cx="659" cy="469" r="9" fill="#22c55e"/>
+                            <circle cx="972" cy="472" r="13" fill="#15803d"/><circle cx="969" cy="469" r="8" fill="#22c55e"/>
+                        </g>
+
+                        <g font-family="Inter, sans-serif" font-weight="700" font-size="11">
+                            <rect x="65" y="218" width="115" height="22" rx="4" fill="#0f172a" opacity="0.88"/>
+                            <text x="122" y="233" fill="#f8fafc" text-anchor="middle">Atatürk Caddesi</text>
+                            <rect x="445" y="218" width="115" height="22" rx="4" fill="#0f172a" opacity="0.88"/>
+                            <text x="502" y="233" fill="#f8fafc" text-anchor="middle">İstiklal Bulvarı</text>
+                            <rect x="65" y="413" width="105" height="22" rx="4" fill="#0f172a" opacity="0.88"/>
+                            <text x="117" y="428" fill="#f8fafc" text-anchor="middle">Gül Sokak</text>
+                            <rect x="445" y="413" width="105" height="22" rx="4" fill="#0f172a" opacity="0.88"/>
+                            <text x="497" y="428" fill="#f8fafc" text-anchor="middle">Çınar Sokak</text>
+                        </g>
+                    </svg>
+
+                    <!-- İNŞA EDİLEN TESİSLER -->
+                    <div id="street-facilities-layer" class="absolute inset-0 pointer-events-none"></div>
+
+                    <!-- BELEDİYE TAMİR ARACI VE GÖREVLİ ANİMASYON KATMANI -->
+                    <div id="street-crew-layer" class="absolute inset-0 pointer-events-none z-20"></div>
+
+                    <!-- SOKAK ÜZERİNDEKİ ANİMASYONLU SORUN İŞARETÇİLERİ -->
+                    <div id="street-markers-layer" class="absolute inset-0"></div>
+
+                    <!-- Tıklanan Sorunun Küçük Aksiyon Penceresi -->
+                    <div id="issue-popover" class="hidden absolute z-30 bottom-4 left-1/2 -translate-x-1/2 w-[calc(100%-2rem)] max-w-md bg-white/95 backdrop-blur-md rounded-2xl shadow-2xl border-2 border-slate-200 p-4 transition-all">
+                        <div class="flex items-start justify-between gap-3">
+                            <div class="flex items-start gap-3">
+                                <div id="pop-icon" class="w-12 h-12 rounded-xl bg-rose-50 border border-rose-200 flex items-center justify-center text-2xl shrink-0">💧</div>
+                                <div>
+                                    <div id="pop-street" class="text-[11px] font-bold text-blue-600 uppercase tracking-wide">Sokak Adı</div>
+                                    <h3 id="pop-title" class="text-base font-extrabold text-slate-900">Sorun Başlığı</h3>
+                                    <p id="pop-desc" class="text-xs text-slate-600 mt-0.5 leading-snug">Sorun açıklaması</p>
+                                </div>
+                            </div>
+                            <button id="btn-close-popover" type="button" class="w-7 h-7 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-sm cursor-pointer">×</button>
+                        </div>
+                        <div class="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between gap-3">
+                            <div class="flex items-center gap-4">
+                                <div>
+                                    <div class="text-[10px] font-semibold text-slate-500">Tamir Maliyeti</div>
+                                    <div id="pop-cost" class="text-sm font-extrabold text-slate-900">1.200 ₺</div>
+                                </div>
+                                <div>
+                                    <div class="text-[10px] font-semibold text-slate-500">Memnuniyet</div>
+                                    <div id="pop-reward" class="text-sm font-extrabold text-emerald-600">+%3</div>
+                                </div>
+                            </div>
+                            <button id="btn-pop-solve" type="button" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-md transition active:scale-95 cursor-pointer">
+                                Sorunu Çöz
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="street-clean-banner" class="hidden absolute top-4 left-1/2 -translate-x-1/2 z-10 bg-emerald-600/95 text-white px-5 py-2.5 rounded-full shadow-xl font-bold text-xs md:text-sm flex items-center gap-2 border-2 border-white">
+                        <span>✨</span>
+                        <span>Harika! Bu mahallede tüm sorunlar çözüldü.</span>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- ==================== 5. GELİŞİM (TESİS İNŞA) MODALI ==================== -->
+    <div id="dev-modal" class="hidden fixed inset-0 z-40 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-2xl w-full p-6 shadow-2xl border border-slate-200 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center text-2xl">🏗️</div>
+                    <div>
+                        <h3 class="text-xl font-extrabold text-slate-900">Şehir Gelişimi & İnşaat</h3>
+                        <p class="text-xs text-slate-500">Seçtiğiniz mahalleye yeni tesisler yaparak halk memnuniyetini artırın.</p>
+                    </div>
+                </div>
+                <button id="btn-close-dev" type="button" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-lg cursor-pointer">×</button>
+            </div>
+
+            <div class="mb-4 bg-slate-50 p-3 rounded-2xl border border-slate-200 flex flex-wrap items-center justify-between gap-2">
+                <label for="dev-neighborhood-select" class="text-xs font-bold text-slate-700">İnşaat Yapılacak Mahalle:</label>
+                <select id="dev-neighborhood-select" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-500"></select>
+            </div>
+
+            <div id="dev-facilities-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+        </div>
+    </div>
+
+    <!-- ==================== 6. VERGİ DÜZENLEME MODALI ==================== -->
+    <div id="tax-modal" class="hidden fixed inset-0 z-40 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-slate-200">
+            <div class="flex items-center justify-between mb-5">
+                <div class="flex items-center gap-3">
+                    <div class="w-12 h-12 rounded-2xl bg-blue-100 text-blue-700 flex items-center justify-center text-2xl">📊</div>
+                    <div>
+                        <h3 class="text-xl font-extrabold text-slate-900">Vergileri Düzenle</h3>
+                        <p class="text-xs text-slate-500">Yüksek vergi kasayı doldurur ancak memnuniyeti düşürür.</p>
+                    </div>
+                </div>
+                <button id="btn-close-taxes" type="button" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-lg cursor-pointer">×</button>
+            </div>
+
+            <div class="space-y-4 mb-6">
+                <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200">
+                    <div class="flex justify-between items-center mb-2">
+                        <label for="slider-water" class="font-bold text-slate-800 text-sm">💧 Su Vergisi</label>
+                        <span id="val-water" class="font-extrabold text-blue-600 text-sm">%10</span>
+                    </div>
+                    <input type="range" id="slider-water" min="0" max="40" value="10" class="w-full">
+                </div>
+
+                <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200">
+                    <div class="flex justify-between items-center mb-2">
+                        <label for="slider-clean" class="font-bold text-slate-800 text-sm">🧹 Temizlik Vergisi</label>
+                        <span id="val-clean" class="font-extrabold text-blue-600 text-sm">%10</span>
+                    </div>
+                    <input type="range" id="slider-clean" min="0" max="40" value="10" class="w-full">
+                </div>
+
+                <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200">
+                    <div class="flex justify-between items-center mb-2">
+                        <label for="slider-maint" class="font-bold text-slate-800 text-sm">🛠️ Bakım Vergisi</label>
+                        <span id="val-maint" class="font-extrabold text-blue-600 text-sm">%10</span>
+                    </div>
+                    <input type="range" id="slider-maint" min="0" max="40" value="10" class="w-full">
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3 mb-6">
+                <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3 text-center">
+                    <div class="text-xs font-semibold text-emerald-700">1 Dk'lık Tahmini Gelir</div>
+                    <div id="tax-income-preview" class="text-lg font-extrabold text-emerald-900">+3.600 ₺</div>
+                </div>
+                <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 text-center">
+                    <div class="text-xs font-semibold text-slate-600">Memnuniyet Etkisi</div>
+                    <div id="tax-mood-preview" class="text-lg font-extrabold text-slate-800">Dengeli</div>
+                </div>
+            </div>
+
+            <button id="btn-save-taxes" type="button" class="w-full py-3.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-md transition cursor-pointer">
+                Vergileri Kaydet
+            </button>
+        </div>
+    </div>
+
+    <!-- ==================== 7. SOSYAL MEDYA AKIŞI ==================== -->
+    <div id="social-media-banner" class="hidden fixed bottom-3 left-1/2 z-30 w-[calc(100%-2rem)] max-w-md pointer-events-none select-none">
+        <div class="bg-white/95 backdrop-blur-md rounded-2xl shadow-xl border-2 border-rose-500 px-3.5 py-2.5 flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl bg-rose-600 text-white flex items-center justify-center text-base shrink-0">
+                🚨
+            </div>
+            <div class="flex-1 min-w-0">
+                <div class="flex items-center justify-between gap-2">
+                    <span id="social-user" class="font-extrabold text-xs text-slate-900 truncate">@ahmet_y</span>
+                    <span class="text-[10px] font-bold bg-rose-100 text-rose-700 px-2 py-0.5 rounded-full shrink-0">#Başkanİstifa</span>
+                </div>
+                <p id="social-text" class="text-xs text-slate-700 leading-snug truncate mt-0.5">Sokaklar lağım kokuyor, başkan istifa!</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- BİLDİRİM TOAST -->
+    <div id="toast-box" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 flex flex-col items-center gap-2 pointer-events-none"></div>
+
+    <!-- ==================== 8. GAME OVER EKRANI ==================== -->
+    <div id="game-over-screen" class="hidden fixed inset-0 z-50 bg-rose-950/95 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="bg-slate-900 border-2 border-rose-500 rounded-3xl p-8 md:p-10 max-w-lg w-full text-center shadow-2xl">
+            <div class="text-6xl mb-4 animate-bounce">📢🔥</div>
+            <h2 class="text-2xl md:text-3xl font-extrabold text-rose-500 mb-3">
+                Halk Sokağa Çıktı - İstifa Ettiniz
+            </h2>
+            <p class="text-slate-300 text-sm md:text-base leading-relaxed mb-6">
+                Halk memnuniyeti %15'in altına düştü. Vatandaşlar belediye binası önünde toplandı ve görev süreniz sona erdi.
+            </p>
+            <div class="bg-white/10 rounded-2xl p-4 mb-6 text-slate-200 text-sm flex justify-around">
+                <div>
+                    <div class="opacity-75 text-xs">Çözülen Sorun</div>
+                    <div id="go-fixed-count" class="font-bold text-lg text-emerald-400">0</div>
+                </div>
+                <div>
+                    <div class="opacity-75 text-xs">Yapılan Tesis</div>
+                    <div id="go-built-count" class="font-bold text-lg text-amber-400">0</div>
+                </div>
+                <div>
+                    <div class="opacity-75 text-xs">Son Kasa</div>
+                    <div id="go-final-money" class="font-bold text-lg text-white">0 ₺</div>
+                </div>
+            </div>
+            <button id="btn-restart-game" type="button" class="w-full py-4 rounded-2xl bg-gradient-to-r from-rose-600 to-orange-500 hover:from-rose-500 hover:to-orange-400 text-white font-bold text-lg shadow-lg transition cursor-pointer">
+                Yeniden Başla
+            </button>
+        </div>
+    </div>
+
+    <!-- ==================== 9. SEÇİM SONUCU EKRANI ==================== -->
+    <div id="election-screen" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4">
+        <div id="election-card" class="bg-white border-4 border-amber-400 rounded-3xl p-8 md:p-10 max-w-lg w-full text-center shadow-2xl">
+            <div id="election-icon" class="text-6xl mb-3">🗳️</div>
+            <div class="inline-block px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-extrabold uppercase tracking-wider mb-3">
+                4. Yıl Tamamlandı
+            </div>
+            <h2 class="text-2xl md:text-3xl font-extrabold text-slate-900 mb-2">
+                Seçimler Geldi!
+            </h2>
+            <h3 id="election-result-title" class="text-xl md:text-2xl font-extrabold text-emerald-600 mb-3">
+                Seçimleri Kazandınız!
+            </h3>
+            <p id="election-result-desc" class="text-slate-600 text-sm md:text-base leading-relaxed mb-6">
+                Halk hizmetlerinizden memnun kaldı ve sizi yeniden başkan seçti.
+            </p>
+            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 mb-6 text-slate-700 text-sm grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <div>
+                    <div class="opacity-75 text-[11px] font-semibold">Memnuniyet</div>
+                    <div id="el-final-sat" class="font-extrabold text-base text-slate-900">%50</div>
+                </div>
+                <div>
+                    <div class="opacity-75 text-[11px] font-semibold">Kasa</div>
+                    <div id="el-final-money" class="font-extrabold text-base text-emerald-700">2.000 ₺</div>
+                </div>
+                <div>
+                    <div class="opacity-75 text-[11px] font-semibold">Çözülen Sorun</div>
+                    <div id="el-fixed-count" class="font-extrabold text-base text-blue-700">0</div>
+                </div>
+                <div>
+                    <div class="opacity-75 text-[11px] font-semibold">Yapılan Tesis</div>
+                    <div id="el-built-count" class="font-extrabold text-base text-amber-700">0</div>
+                </div>
+            </div>
+            <button id="btn-election-restart" type="button" class="w-full py-4 rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-bold text-lg shadow-lg transition cursor-pointer">
+                Yeniden Başla
+            </button>
+        </div>
+    </div>
+
+    <!-- ==================== JAVASCRIPT OYUN MANTIĞI ==================== -->
+    <script>
+        (function () {
+            const TAX_INTERVAL_SECONDS = 60;
+            const CHEAT_CODE = 'banaparaver';
+
+            const ISSUE_TEMPLATES = [
+                { id: 'water', title: 'Su Sızıntısı', icon: '💧', minCost: 1200, maxCost: 1800, reward: 3, bg: 'bg-sky-500', truckColor: '#0284c7', truckLabel: 'SU', effect: 'water', desc: 'Ana su borusu patlamış, sokağa temiz su akıyor.' },
+                { id: 'sewer', title: 'Lağım Suyu Taşması', icon: '☣️', minCost: 2000, maxCost: 2500, reward: 5, bg: 'bg-lime-600', truckColor: '#65a30d', truckLabel: 'KANAL', effect: 'sewer', desc: 'Kanalizasyon hattı tıkandı, çevreye kötü koku yayılıyor.' },
+                { id: 'trash', title: 'Çöp Yığını', icon: '🗑️', minCost: 1000, maxCost: 1400, reward: 3, bg: 'bg-amber-600', truckColor: '#d97706', truckLabel: 'ÇÖP', effect: 'none', desc: 'Toplanmayan çöpler birikerek mahalleliyi rahatsız ediyor.' },
+                { id: 'light', title: 'Sokak Lambası Arızası', icon: '💡', minCost: 1100, maxCost: 1600, reward: 3, bg: 'bg-slate-700', truckColor: '#eab308', truckLabel: 'ELEK', effect: 'none', desc: 'Akşamları sokak karanlıkta kalıyor, güvenlik riski var.' },
+                { id: 'pothole', title: 'Yol Çukuru', icon: '🕳️', minCost: 1500, maxCost: 2200, reward: 4, bg: 'bg-stone-700', truckColor: '#dc2626', truckLabel: 'YOL', effect: 'none', desc: 'Asfalt çöktüğü için araçlar hasar görüyor.' }
+            ];
+
+            const FACILITY_TEMPLATES = [
+                { id: 'park', name: 'Park', icon: '🌳', cost: 5000, reward: 5, desc: 'Çocuklar ve aileler için yeşil dinlenme alanı.', image: 'park.jpg' },
+                { id: 'gym', name: 'Spor Salonu', icon: '🏋️', cost: 12000, reward: 9, desc: 'Modern kapalı spor ve fitness kompleksi.', image: 'spor_salonu.jpg' },
+                { id: 'culture', name: 'Kültür Merkezi', icon: '🎭', cost: 20000, reward: 13, desc: 'Tiyatro, kütüphane ve sergi salonları.', image: 'kultur_merkezi.jpg' },
+                { id: 'mall', name: 'AVM', icon: '🛍️', cost: 28000, reward: 16, desc: 'Geniş mağazalar, sinema ve sosyal yaşam alanı.', image: 'avm.jpg' },
+                { id: 'stadium', name: 'Stadyum', icon: '🏟️', cost: 35000, reward: 20, desc: 'Dev şehir stadyumu ve spor arenası.', image: 'stadyum.jpg' }
+            ];
+
+            const BUILDING_PLOTS = [
+                { left: 3.5, top: 5.5, width: 18.2, height: 20.5 },
+                { left: 34.0, top: 5.0, width: 10.5, height: 21.0 },
+                { left: 46.0, top: 7.5, width: 9.5, height: 18.5 },
+                { left: 57.0, top: 5.0, width: 8.8, height: 21.0 },
+                { left: 78.0, top: 5.5, width: 19.2, height: 20.5 },
+                { left: 4.0, top: 50.0, width: 16.5, height: 12.2 },
+                { left: 34.5, top: 50.3, width: 11.5, height: 12.0 },
+                { left: 48.0, top: 50.3, width: 16.5, height: 12.0 },
+                { left: 78.5, top: 50.0, width: 17.5, height: 12.2 },
+                { left: 4.5, top: 84.0, width: 15.0, height: 11.8 },
+                { left: 35.0, top: 84.0, width: 13.0, height: 11.8 },
+                { left: 50.0, top: 84.0, width: 14.5, height: 11.8 },
+                { left: 79.5, top: 84.0, width: 16.0, height: 11.8 }
+            ];
+
+            const STREET_SLOTS = [
+                { street: 'Atatürk Caddesi', x: 14, y: 39 },
+                { street: 'İstiklal Bulvarı', x: 50, y: 39 },
+                { street: 'Atatürk Caddesi', x: 86, y: 39 },
+                { street: 'Gül Sokak', x: 14, y: 73 },
+                { street: 'Çınar Sokak', x: 50, y: 73 },
+                { street: 'Çınar Sokak', x: 86, y: 73 },
+                { street: 'Barış Caddesi', x: 27.7, y: 56 },
+                { street: 'Mimar Sinan Sk.', x: 71.7, y: 56 }
+            ];
+
+            const ANGRY_TWEETS = [
+                { user: '@ahmet_y', text: 'Sokaklar lağım kokuyor, başkan istifa! #Başkanİstifa' },
+                { user: '@ayse_k', text: 'Vergiler yükseldi ama hizmet yok. Yeter artık!' },
+                { user: '@mehmet_34', text: 'Çukurlardan arabam hasar gördü, istifa et! #Başkanİstifa' },
+                { user: '@zeynep_m', text: 'Çöpler dağ oldu, mahallemiz perişan halde.' },
+                { user: '@caner_t', text: 'Su borusu patlak, ilgilenen kimse yok! #Başkanİstifa' },
+                { user: '@elif_s', text: 'Ne park var ne spor salonu, memnuniyet yerlerde!' }
+            ];
+
+            const NEIGHBORHOOD_CONFIG = [
+                { id: 'cumhuriyet', name: 'Cumhuriyet', fullName: 'Cumhuriyet Mahallesi', color: '#3b82f6', path: 'M 30,50 L 325,35 L 345,275 L 25,295 Z', cx: 182, cy: 165 },
+                { id: 'yesiltepe', name: 'Yeşiltepe', fullName: 'Yeşiltepe Mahallesi', color: '#10b981', path: 'M 325,35 L 605,40 L 615,285 L 345,275 Z', cx: 472, cy: 160 },
+                { id: 'yenisehir', name: 'Yenişehir', fullName: 'Yenişehir Mahallesi', color: '#8b5cf6', path: 'M 605,40 L 895,30 L 875,290 L 615,285 Z', cx: 748, cy: 162 },
+                { id: 'yildiztepe', name: 'Yıldıztepe', fullName: 'Yıldıztepe Mahallesi', color: '#f59e0b', path: 'M 895,30 L 1165,55 L 1175,285 L 875,290 Z', cx: 1028, cy: 168 },
+                { id: 'sahil', name: 'Sahil', fullName: 'Sahil Mahallesi', color: '#06b6d4', path: 'M 25,295 L 345,275 L 330,520 Q 180,550 35,515 Z', cx: 186, cy: 405 },
+                { id: 'cinaralti', name: 'Çınaraltı', fullName: 'Çınaraltı Mahallesi', color: '#ec4899', path: 'M 345,275 L 615,285 L 600,535 Q 465,548 330,520 Z', cx: 476, cy: 410 },
+                { id: 'kordon', name: 'Kordon', fullName: 'Kordon Mahallesi', color: '#6366f1', path: 'M 615,285 L 875,290 L 890,520 Q 745,552 600,535 Z', cx: 745, cy: 412 },
+                { id: 'sanayi', name: 'Sanayi', fullName: 'Sanayi Mahallesi', color: '#f97316', path: 'M 875,290 L 1175,285 L 1165,505 Q 1030,545 890,520 Z', cx: 1028, cy: 405 }
+            ];
+
+            const MONTHS = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
+            const SECONDS_PER_MONTH = 15;
+
+            let state = null;
+            let loopId = null;
+            let selectedIssueUid = null;
+            let officialCarAnimating = false;
+            let officialCarRafId = null;
+            let socialCycleTimer = null;
+            let socialFadeTimer = null;
+            let socialIndex = 0;
+            let isSocialLoopActive = false;
+            let cheatBuffer = '';
+            let activeRepair = null;
+            let repairTimeoutId = null;
+
+            function randomInt(min, max) {
+                return Math.floor(Math.random() * (max - min + 1)) + min;
+            }
+
+            function formatTimer(sec) {
+                const m = Math.floor(sec / 60);
+                const s = sec % 60;
+                return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+            }
+
+            function getFacilityFallbackSVG(facId) {
+                if (facId === 'park') {
+                    return '<svg viewBox="0 0 200 140" class="w-full h-full object-cover"><rect width="200" height="140" fill="#86efac"/><rect x="10" y="10" width="180" height="120" rx="12" fill="#4ade80" stroke="#15803d" stroke-width="3"/><circle cx="100" cy="70" r="22" fill="#bae6fd" stroke="#0284c7" stroke-width="3"/><circle cx="42" cy="38" r="14" fill="#166534"/><circle cx="158" cy="38" r="14" fill="#166534"/><circle cx="42" cy="104" r="14" fill="#166534"/><circle cx="158" cy="104" r="14" fill="#166534"/></svg>';
+                }
+                if (facId === 'gym') {
+                    return '<svg viewBox="0 0 200 140" class="w-full h-full object-cover"><rect width="200" height="140" fill="#cbd5e1"/><rect x="18" y="22" width="164" height="96" rx="10" fill="#3b82f6" stroke="#1e3a8a" stroke-width="3"/><rect x="34" y="38" width="132" height="32" rx="4" fill="#bae6fd"/><rect x="34" y="78" width="56" height="24" rx="4" fill="#f8fafc"/></svg>';
+                }
+                if (facId === 'culture') {
+                    return '<svg viewBox="0 0 200 140" class="w-full h-full object-cover"><rect width="200" height="140" fill="#e2e8f0"/><rect x="20" y="20" width="160" height="100" rx="10" fill="#a855f7" stroke="#581c87" stroke-width="3"/><path d="M55,105 A45,45 0 0,1 145,105 Z" fill="#f3e8ff"/><circle cx="100" cy="52" r="12" fill="#fde047"/></svg>';
+                }
+                if (facId === 'mall') {
+                    return '<svg viewBox="0 0 200 140" class="w-full h-full object-cover"><rect width="200" height="140" fill="#e2e8f0"/><rect x="14" y="16" width="172" height="72" rx="8" fill="#f59e0b" stroke="#78350f" stroke-width="3"/><rect x="30" y="30" width="140" height="24" rx="4" fill="#e0f2fe"/><rect x="14" y="96" width="172" height="30" rx="6" fill="#475569"/></svg>';
+                }
+                return '<svg viewBox="0 0 200 140" class="w-full h-full object-cover"><rect width="200" height="140" fill="#94a3b8"/><rect x="16" y="16" width="168" height="108" rx="22" fill="#f97316" stroke="#7c2d12" stroke-width="4"/><rect x="36" y="34" width="128" height="72" rx="12" fill="#22c55e" stroke="#ffffff" stroke-width="3"/></svg>';
+            }
+
+            function createInitialState() {
+                const neighborhoods = NEIGHBORHOOD_CONFIG.map(function (cfg, idx) {
+                    return {
+                        id: cfg.id,
+                        name: cfg.fullName,
+                        shortName: cfg.name,
+                        color: cfg.color,
+                        path: cfg.path,
+                        cx: cfg.cx,
+                        cy: cfg.cy,
+                        plotOffset: idx * 3,
+                        issues: [],
+                        facilities: []
+                    };
+                });
+
+                const s = {
+                    money: 2000,
+                    satisfaction: 50,
+                    monthIndex: 0,
+                    year: 1,
+                    monthSecondsLeft: SECONDS_PER_MONTH,
+                    taxSecondsLeft: TAX_INTERVAL_SECONDS,
+                    taxes: { water: 10, clean: 10, maint: 10 },
+                    activeNeighborhoodId: null,
+                    fixedCount: 0,
+                    builtCount: 0,
+                    issueSpawnTimer: 28,
+                    isGameOver: false,
+                    neighborhoods: neighborhoods
+                };
+
+                s.neighborhoods.forEach(function (n, idx) {
+                    addRandomIssue(s, n.id);
+                    if (idx % 2 === 0) {
+                        addRandomIssue(s, n.id);
+                    }
+                });
+
+                return s;
+            }
+
+            function addRandomIssue(targetState, neighborhoodId) {
+                const n = targetState.neighborhoods.find(function (item) { return item.id === neighborhoodId; });
+                if (!n) return;
+
+                const usedSlots = n.issues.filter(function (i) { return !i.resolved; }).map(function (i) { return i.slotIdx; });
+                const freeSlots = [];
+                for (let idx = 0; idx < STREET_SLOTS.length; idx++) {
+                    if (usedSlots.indexOf(idx) === -1) freeSlots.push(idx);
+                }
+                if (freeSlots.length === 0) return;
+
+                const slotIdx = freeSlots[Math.floor(Math.random() * freeSlots.length)];
+                const slot = STREET_SLOTS[slotIdx];
+                const tpl = ISSUE_TEMPLATES[Math.floor(Math.random() * ISSUE_TEMPLATES.length)];
+                const rawCost = Math.round(randomInt(tpl.minCost, tpl.maxCost) / 100) * 100;
+                const cost = Math.max(1000, rawCost);
+
+                n.issues.push({
+                    uid: String(Date.now()) + '-' + String(Math.random()),
+                    slotIdx: slotIdx,
+                    x: slot.x,
+                    y: slot.y,
+                    street: slot.street,
+                    title: tpl.title,
+                    icon: tpl.icon,
+                    bg: tpl.bg,
+                    effect: tpl.effect,
+                    desc: tpl.desc,
+                    cost: cost,
+                    reward: tpl.reward,
+                    resolved: false
+                });
+            }
+
+            function getActiveIssueCount(n) {
+                return n.issues.filter(function (i) { return !i.resolved; }).length;
+            }
+
+            function getEl(id) {
+                return document.getElementById(id);
+            }
+
+            function showToast(message, type) {
+                const box = getEl('toast-box');
+                if (!box) return;
+                const div = document.createElement('div');
+                let colorClass = 'bg-slate-800 text-white';
+                if (type === 'success') colorClass = 'bg-emerald-600 text-white';
+                if (type === 'error') colorClass = 'bg-rose-600 text-white';
+                div.className = 'px-4 py-2.5 rounded-xl text-xs md:text-sm font-bold shadow-lg ' + colorClass + ' transition-opacity duration-300';
+                div.textContent = message;
+                box.appendChild(div);
+                setTimeout(function () {
+                    div.style.opacity = '0';
+                    setTimeout(function () { div.remove(); }, 300);
+                }, 2600);
+            }
+
+            function renderHUD() {
+                if (!state) return;
+                getEl('hud-date').textContent = MONTHS[state.monthIndex] + ' - ' + state.year + '. Yıl';
+                const monthProgress = ((SECONDS_PER_MONTH - state.monthSecondsLeft) / SECONDS_PER_MONTH) * 100;
+                getEl('hud-month-bar').style.width = monthProgress + '%';
+                getEl('hud-tax-timer').textContent = formatTimer(state.taxSecondsLeft);
+                getEl('hud-money').textContent = state.money.toLocaleString('tr-TR') + ' ₺';
+
+                const sat = Math.max(0, Math.min(100, Math.round(state.satisfaction)));
+                state.satisfaction = sat;
+                getEl('hud-satisfaction-val').textContent = '%' + sat;
+
+                const bar = getEl('hud-satisfaction-bar');
+                const emoji = getEl('hud-mood-emoji');
+                const app = getEl('game-app');
+                bar.style.width = sat + '%';
+
+                if (sat >= 60) {
+                    bar.className = 'h-full bg-emerald-500 transition-all duration-500 rounded-full';
+                    emoji.textContent = '😄';
+                    app.classList.remove('crisis-border');
+                } else if (sat >= 30) {
+                    bar.className = 'h-full bg-amber-500 transition-all duration-500 rounded-full';
+                    emoji.textContent = '😐';
+                    app.classList.remove('crisis-border');
+                } else {
+                    bar.className = 'h-full bg-rose-600 transition-all duration-500 rounded-full';
+                    emoji.textContent = '😡';
+                    app.classList.add('crisis-border');
+                }
+
+                if (sat < 30 && !state.isGameOver) {
+                    startSocialLoop();
+                } else {
+                    stopSocialLoop();
+                }
+            }
+
+            function renderCityMap() {
+                const districtsLayer = getEl('svg-districts-layer');
+                const labelsLayer = getEl('svg-labels-layer');
+                const alertsLayer = getEl('svg-alerts-layer');
+                if (!districtsLayer || !labelsLayer || !alertsLayer || !state) return;
+
+                const svgNS = 'http://www.w3.org/2000/svg';
+                districtsLayer.innerHTML = '';
+                labelsLayer.innerHTML = '';
+                alertsLayer.innerHTML = '';
+
+                state.neighborhoods.forEach(function (n) {
+                    const activeCount = getActiveIssueCount(n);
+
+                    const g = document.createElementNS(svgNS, 'g');
+                    g.setAttribute('class', 'district-group');
+                    g.setAttribute('role', 'button');
+                    g.setAttribute('aria-label', n.name);
+
+                    const pathEl = document.createElementNS(svgNS, 'path');
+                    pathEl.setAttribute('d', n.path);
+                    pathEl.setAttribute('fill', n.color);
+                    pathEl.setAttribute('fill-opacity', '0.72');
+                    pathEl.setAttribute('stroke', '#ffffff');
+                    pathEl.setAttribute('stroke-width', '5');
+                    pathEl.setAttribute('stroke-linejoin', 'round');
+                    pathEl.setAttribute('class', 'district-shape');
+                    g.appendChild(pathEl);
+
+                    g.addEventListener('click', function () {
+                        openNeighborhood(n.id);
+                    });
+                    districtsLayer.appendChild(g);
+
+                    const labelGroup = document.createElementNS(svgNS, 'g');
+                    labelGroup.setAttribute('pointer-events', 'none');
+
+                    const textEl = document.createElementNS(svgNS, 'text');
+                    textEl.setAttribute('x', String(n.cx));
+                    textEl.setAttribute('y', String(n.cy - 4));
+                    textEl.setAttribute('text-anchor', 'middle');
+                    textEl.setAttribute('dominant-baseline', 'middle');
+                    textEl.setAttribute('fill', '#ffffff');
+                    textEl.setAttribute('font-size', '26');
+                    textEl.setAttribute('font-weight', '800');
+                    textEl.setAttribute('font-family', 'Inter, sans-serif');
+                    textEl.setAttribute('filter', 'url(#labelShadow)');
+                    textEl.textContent = n.shortName;
+                    labelGroup.appendChild(textEl);
+
+                    const subText = document.createElementNS(svgNS, 'text');
+                    subText.setAttribute('x', String(n.cx));
+                    subText.setAttribute('y', String(n.cy + 24));
+                    subText.setAttribute('text-anchor', 'middle');
+                    subText.setAttribute('dominant-baseline', 'middle');
+                    subText.setAttribute('fill', '#f8fafc');
+                    subText.setAttribute('opacity', '0.92');
+                    subText.setAttribute('font-size', '14');
+                    subText.setAttribute('font-weight', '700');
+                    subText.setAttribute('font-family', 'Inter, sans-serif');
+                    subText.setAttribute('filter', 'url(#labelShadow)');
+                    subText.textContent = 'Mahallesi';
+                    labelGroup.appendChild(subText);
+
+                    labelsLayer.appendChild(labelGroup);
+
+                    if (activeCount > 0) {
+                        const posG = document.createElementNS(svgNS, 'g');
+                        posG.setAttribute('transform', 'translate(' + n.cx + ',' + (n.cy - 44) + ')');
+                        posG.setAttribute('filter', 'url(#alertShadow)');
+
+                        const pulseG = document.createElementNS(svgNS, 'g');
+                        pulseG.setAttribute('class', 'alert-badge');
+                        pulseG.style.transformOrigin = '0px 0px';
+
+                        const circle = document.createElementNS(svgNS, 'circle');
+                        circle.setAttribute('cx', '0');
+                        circle.setAttribute('cy', '0');
+                        circle.setAttribute('r', '18');
+                        circle.setAttribute('fill', '#dc2626');
+                        circle.setAttribute('stroke', '#ffffff');
+                        circle.setAttribute('stroke-width', '3.5');
+                        pulseG.appendChild(circle);
+
+                        const excl = document.createElementNS(svgNS, 'text');
+                        excl.setAttribute('x', '0');
+                        excl.setAttribute('y', '1');
+                        excl.setAttribute('text-anchor', 'middle');
+                        excl.setAttribute('dominant-baseline', 'middle');
+                        excl.setAttribute('fill', '#ffffff');
+                        excl.setAttribute('font-size', '22');
+                        excl.setAttribute('font-weight', '900');
+                        excl.setAttribute('font-family', 'Inter, sans-serif');
+                        excl.textContent = '!';
+                        pulseG.appendChild(excl);
+
+                        posG.appendChild(pulseG);
+                        alertsLayer.appendChild(posG);
+                    }
+                });
+            }
+
+            function openNeighborhood(neighborhoodId) {
+                if (!state || officialCarAnimating) return;
+                const n = state.neighborhoods.find(function (item) {
+                    return item.id === neighborhoodId;
+                });
+                if (!n) return;
+
+                const carLayer = getEl('svg-official-car-layer');
+                const svgNS = 'http://www.w3.org/2000/svg';
+                if (!carLayer) {
+                    state.activeNeighborhoodId = neighborhoodId;
+                    selectedIssueUid = null;
+                    getEl('issue-popover').classList.add('hidden');
+                    getEl('city-map-view').classList.add('hidden');
+                    getEl('street-map-view').classList.remove('hidden');
+                    renderStreetMap();
+                    return;
+                }
+
+                officialCarAnimating = true;
+                carLayer.innerHTML = '';
+
+                const startX = 600;
+                const startY = 290;
+                const targetX = n.cx;
+                const targetY = n.cy;
+                const angleDeg = (Math.atan2(targetY - startY, targetX - startX) * 180) / Math.PI;
+
+                const carGroup = document.createElementNS(svgNS, 'g');
+                carGroup.setAttribute('transform', 'translate(' + startX + ',' + startY + ') rotate(' + angleDeg.toFixed(1) + ')');
+
+                // Tekerlekler
+                const wheelCoords = [
+                    [-16, -13], [14, -13], [-16, 11], [14, 11]
+                ];
+                wheelCoords.forEach(function (wc) {
+                    const wheel = document.createElementNS(svgNS, 'rect');
+                    wheel.setAttribute('x', String(wc[0]));
+                    wheel.setAttribute('y', String(wc[1]));
+                    wheel.setAttribute('width', '8');
+                    wheel.setAttribute('height', '4');
+                    wheel.setAttribute('rx', '1.5');
+                    wheel.setAttribute('fill', '#020617');
+                    carGroup.appendChild(wheel);
+                });
+
+                // Siyah makam aracı gövdesi
+                const body = document.createElementNS(svgNS, 'rect');
+                body.setAttribute('x', '-26');
+                body.setAttribute('y', '-11');
+                body.setAttribute('width', '52');
+                body.setAttribute('height', '22');
+                body.setAttribute('rx', '7');
+                body.setAttribute('fill', '#090d16');
+                body.setAttribute('stroke', '#e2e8f0');
+                body.setAttribute('stroke-width', '1.8');
+                carGroup.appendChild(body);
+
+                // Cam tavan / ön cam
+                const glass = document.createElementNS(svgNS, 'rect');
+                glass.setAttribute('x', '-11');
+                glass.setAttribute('y', '-8');
+                glass.setAttribute('width', '23');
+                glass.setAttribute('height', '16');
+                glass.setAttribute('rx', '4');
+                glass.setAttribute('fill', '#1e293b');
+                carGroup.appendChild(glass);
+
+                // Kırmızı & Mavi Çakar Işıkları + Hale
+                const redGlow = document.createElementNS(svgNS, 'circle');
+                redGlow.setAttribute('cx', '-4');
+                redGlow.setAttribute('cy', '0');
+                redGlow.setAttribute('r', '13');
+                redGlow.setAttribute('fill', '#ef4444');
+                redGlow.setAttribute('class', 'siren-red');
+                carGroup.appendChild(redGlow);
+
+                const blueGlow = document.createElementNS(svgNS, 'circle');
+                blueGlow.setAttribute('cx', '4');
+                blueGlow.setAttribute('cy', '0');
+                blueGlow.setAttribute('r', '13');
+                blueGlow.setAttribute('fill', '#3b82f6');
+                blueGlow.setAttribute('class', 'siren-blue');
+                carGroup.appendChild(blueGlow);
+
+                const redBar = document.createElementNS(svgNS, 'rect');
+                redBar.setAttribute('x', '-7');
+                redBar.setAttribute('y', '-3');
+                redBar.setAttribute('width', '7');
+                redBar.setAttribute('height', '6');
+                redBar.setAttribute('rx', '1.5');
+                redBar.setAttribute('fill', '#ff2a2a');
+                redBar.setAttribute('class', 'siren-red');
+                carGroup.appendChild(redBar);
+
+                const blueBar = document.createElementNS(svgNS, 'rect');
+                blueBar.setAttribute('x', '0');
+                blueBar.setAttribute('y', '-3');
+                blueBar.setAttribute('width', '7');
+                blueBar.setAttribute('height', '6');
+                blueBar.setAttribute('rx', '1.5');
+                blueBar.setAttribute('fill', '#2563eb');
+                blueBar.setAttribute('class', 'siren-blue');
+                carGroup.appendChild(blueBar);
+
+                carLayer.appendChild(carGroup);
+
+                const duration = 760;
+                const startTime = performance.now();
+
+                function step(now) {
+                    const t = Math.min(1, (now - startTime) / duration);
+                    const ease = 1 - Math.pow(1 - t, 3);
+                    const curX = startX + (targetX - startX) * ease;
+                    const curY = startY + (targetY - startY) * ease;
+                    carGroup.setAttribute('transform', 'translate(' + curX.toFixed(1) + ',' + curY.toFixed(1) + ') rotate(' + angleDeg.toFixed(1) + ')');
+
+                    if (t < 1) {
+                        officialCarRafId = requestAnimationFrame(step);
+                    } else {
+                        officialCarRafId = null;
+                        carLayer.innerHTML = '';
+                        officialCarAnimating = false;
+                        state.activeNeighborhoodId = neighborhoodId;
+                        selectedIssueUid = null;
+                        getEl('issue-popover').classList.add('hidden');
+                        getEl('city-map-view').classList.add('hidden');
+                        getEl('street-map-view').classList.remove('hidden');
+                        renderStreetMap();
+                    }
+                }
+
+                officialCarRafId = requestAnimationFrame(step);
+            }
+
+            function closeNeighborhood() {
+                if (officialCarRafId) {
+                    cancelAnimationFrame(officialCarRafId);
+                    officialCarRafId = null;
+                }
+                officialCarAnimating = false;
+                const carLayer = getEl('svg-official-car-layer');
+                if (carLayer) carLayer.innerHTML = '';
+                state.activeNeighborhoodId = null;
+                selectedIssueUid = null;
+                getEl('issue-popover').classList.add('hidden');
+                getEl('street-map-view').classList.add('hidden');
+                getEl('city-map-view').classList.remove('hidden');
+                renderCityMap();
+            }
+
+            function renderStreetMap() {
+                const n = state.neighborhoods.find(function (item) {
+                    return item.id === state.activeNeighborhoodId;
+                });
+                if (!n) return;
+
+                const activeCount = getActiveIssueCount(n);
+                getEl('street-view-title').textContent = n.name;
+                const countBadge = getEl('street-issue-count');
+                countBadge.textContent = 'Aktif Sorun: ' + activeCount;
+
+                const cleanBanner = getEl('street-clean-banner');
+                if (activeCount === 0) {
+                    countBadge.className = 'text-xs md:text-sm font-bold px-3.5 py-1.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200';
+                    cleanBanner.classList.remove('hidden');
+                } else {
+                    countBadge.className = 'text-xs md:text-sm font-bold px-3.5 py-1.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200';
+                    cleanBanner.classList.add('hidden');
+                }
+
+                const facLayer = getEl('street-facilities-layer');
+                facLayer.innerHTML = '';
+                const baseOffset = typeof n.plotOffset === 'number' ? n.plotOffset : 0;
+                n.facilities.forEach(function (facId, facIdx) {
+                    const tpl = FACILITY_TEMPLATES.find(function (f) { return f.id === facId; });
+                    if (!tpl) return;
+                    const plot = BUILDING_PLOTS[(baseOffset + facIdx * 3) % BUILDING_PLOTS.length];
+
+                    const wrap = document.createElement('div');
+                    wrap.className = 'absolute rounded-[6px] overflow-hidden border-2 border-white shadow-[0_6px_18px_rgba(15,23,42,0.35),inset_0_0_0_1px_rgba(15,23,42,0.18)] bg-white';
+                    wrap.style.left = plot.left + '%';
+                    wrap.style.top = plot.top + '%';
+                    wrap.style.width = plot.width + '%';
+                    wrap.style.height = plot.height + '%';
+                    wrap.innerHTML = getFacilityFallbackSVG(tpl.id);
+
+                    const img = document.createElement('img');
+                    img.src = tpl.image;
+                    img.alt = tpl.name;
+                    img.className = 'absolute inset-0 w-full h-full object-cover';
+                    img.onerror = function () { this.remove(); };
+                    wrap.appendChild(img);
+
+                    const pill = document.createElement('div');
+                    pill.className = 'absolute bottom-1 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded-full bg-slate-900/80 text-white text-[10px] font-extrabold whitespace-nowrap border border-white/60';
+                    pill.textContent = tpl.name;
+                    wrap.appendChild(pill);
+
+                    facLayer.appendChild(wrap);
+                });
+
+                const markersLayer = getEl('street-markers-layer');
+                markersLayer.innerHTML = '';
+                n.issues.forEach(function (issue) {
+                    if (issue.resolved) {
+                        const check = document.createElement('div');
+                        check.className = 'absolute -translate-x-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-emerald-500 text-white font-bold text-lg flex items-center justify-center border-2 border-white shadow-lg opacity-90 pointer-events-none';
+                        check.style.left = issue.x + '%';
+                        check.style.top = issue.y + '%';
+                        check.textContent = '✓';
+                        markersLayer.appendChild(check);
+                        return;
+                    }
+
+                    if (issue.effect === 'water') {
+                        const ring = document.createElement('div');
+                        ring.className = 'water-ripple absolute -translate-x-1/2 -translate-y-1/2 w-14 h-14 rounded-full bg-sky-400/50 pointer-events-none';
+                        ring.style.left = issue.x + '%';
+                        ring.style.top = issue.y + '%';
+                        markersLayer.appendChild(ring);
+                    } else if (issue.effect === 'sewer') {
+                        const glow = document.createElement('div');
+                        glow.className = 'sewer-glow absolute -translate-x-1/2 -translate-y-1/2 w-16 h-16 rounded-full bg-lime-500/45 blur-[2px] pointer-events-none';
+                        glow.style.left = issue.x + '%';
+                        glow.style.top = issue.y + '%';
+                        markersLayer.appendChild(glow);
+                    }
+
+                    const marker = document.createElement('button');
+                    marker.type = 'button';
+                    marker.className = 'issue-marker absolute w-12 h-12 md:w-14 md:h-14 rounded-2xl ' + issue.bg + ' text-white text-2xl flex items-center justify-center border-white shadow-xl cursor-pointer transition';
+                    marker.style.left = issue.x + '%';
+                    marker.style.top = issue.y + '%';
+                    marker.style.borderWidth = '3px';
+                    marker.title = issue.title + ' - Tıkla ve Çöz';
+                    marker.textContent = issue.icon;
+
+                    const dot = document.createElement('span');
+                    dot.className = 'absolute -top-2 -right-2 w-5 h-5 rounded-full bg-red-600 text-white text-[11px] font-extrabold flex items-center justify-center border border-white';
+                    dot.textContent = '!';
+                    marker.appendChild(dot);
+
+                    marker.addEventListener('click', function () {
+                        openIssuePopover(issue);
+                    });
+
+                    markersLayer.appendChild(marker);
+                });
+            }
+
+            function openIssuePopover(issue) {
+                selectedIssueUid = issue.uid;
+                getEl('pop-icon').textContent = issue.icon;
+                getEl('pop-street').textContent = issue.street;
+                getEl('pop-title').textContent = issue.title;
+                getEl('pop-desc').textContent = issue.desc;
+                getEl('pop-cost').textContent = issue.cost.toLocaleString('tr-TR') + ' ₺';
+                getEl('pop-reward').textContent = '+%' + issue.reward;
+                getEl('issue-popover').classList.remove('hidden');
+            }
+
+            function closeIssuePopover() {
+                selectedIssueUid = null;
+                getEl('issue-popover').classList.add('hidden');
+            }
+
+            function getRoadRouteForIssue(issue) {
+                const roadY = issue.y < 52 ? 39.6 : 73.2;
+                const entryX = issue.x < 50 ? 3 : 97;
+                const points = [
+                    { x: entryX, y: roadY },
+                    { x: issue.x, y: roadY }
+                ];
+                if (Math.abs(roadY - issue.y) > 2) {
+                    points.push({ x: issue.x, y: issue.y });
+                }
+                return points;
+            }
+
+            function solveSelectedIssue() {
+                if (!state || !state.activeNeighborhoodId || !selectedIssueUid) return;
+                if (activeRepair) {
+                    showToast('Şu anda başka bir sorunda tamir ekibi görevde!', 'error');
+                    return;
+                }
+                const n = state.neighborhoods.find(function (item) {
+                    return item.id === state.activeNeighborhoodId;
+                });
+                if (!n) return;
+
+                const issue = n.issues.find(function (i) { return i.uid === selectedIssueUid; });
+                if (!issue || issue.resolved) return;
+
+                if (state.money < issue.cost) {
+                    showToast('Belediye kasasında yeterli para yok!', 'error');
+                    return;
+                }
+
+                const tpl = ISSUE_TEMPLATES.find(function (t) { return t.title === issue.title; }) || ISSUE_TEMPLATES[0];
+                state.money -= issue.cost;
+                renderHUD();
+                closeIssuePopover();
+
+                const neighborhoodId = n.id;
+                const issueUid = issue.uid;
+                const route = getRoadRouteForIssue(issue);
+
+                activeRepair = {
+                    neighborhoodId: neighborhoodId,
+                    issueUid: issueUid,
+                    startedAt: Date.now(),
+                    durationMs: 3000
+                };
+
+                const crewLayer = getEl('street-crew-layer');
+                if (crewLayer) {
+                    crewLayer.innerHTML = '';
+
+                    const truck = document.createElement('div');
+                    truck.className = 'absolute -translate-x-1/2 -translate-y-1/2 px-2.5 py-1 rounded-xl border-2 border-white shadow-2xl flex items-center gap-1';
+                    truck.style.backgroundColor = tpl.truckColor;
+                    truck.style.left = route[0].x + '%';
+                    truck.style.top = route[0].y + '%';
+                    truck.innerHTML = '<span class="text-base leading-none">🚚</span><span class="text-[10px] font-black text-white">' + tpl.truckLabel + '</span>';
+
+                    const worker = document.createElement('div');
+                    worker.className = 'absolute -translate-x-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-yellow-300 border-2 border-slate-900 shadow-xl flex items-center justify-center text-base opacity-0 transition-opacity duration-300';
+                    worker.style.left = issue.x + '%';
+                    worker.style.top = (issue.y - 6) + '%';
+                    worker.textContent = '👷';
+
+                    const timerPill = document.createElement('div');
+                    timerPill.className = 'absolute -translate-x-1/2 -translate-y-1/2 px-2.5 py-0.5 rounded-full bg-slate-900/90 text-white text-[11px] font-extrabold border border-white/80 shadow-lg';
+                    timerPill.style.left = issue.x + '%';
+                    timerPill.style.top = (issue.y - 13) + '%';
+                    timerPill.textContent = 'Tamir: 3s';
+
+                    crewLayer.appendChild(truck);
+                    crewLayer.appendChild(worker);
+                    crewLayer.appendChild(timerPill);
+
+                    const leg1 = route[1];
+                    const leg2 = route[2] || leg1;
+                    truck.style.transition = 'left 0.45s linear, top 0.45s linear';
+                    requestAnimationFrame(function () {
+                        truck.style.left = leg1.x + '%';
+                        truck.style.top = leg1.y + '%';
+                    });
+
+                    setTimeout(function () {
+                        if (!activeRepair || activeRepair.issueUid !== issueUid) return;
+                        truck.style.transition = 'left 0.35s linear, top 0.35s linear';
+                        truck.style.left = leg2.x + '%';
+                        truck.style.top = leg2.y + '%';
+                    }, 460);
+
+                    setTimeout(function () {
+                        if (!activeRepair || activeRepair.issueUid !== issueUid) return;
+                        worker.style.opacity = '1';
+                        worker.classList.add('animate-bounce');
+                    }, 820);
+
+                    const countdownInterval = setInterval(function () {
+                        if (!activeRepair || activeRepair.issueUid !== issueUid) {
+                            clearInterval(countdownInterval);
+                            return;
+                        }
+                        const rem = Math.max(0, Math.ceil((activeRepair.durationMs - (Date.now() - activeRepair.startedAt)) / 1000));
+                        timerPill.textContent = 'Tamir: ' + (rem || 1) + 's';
+                    }, 250);
+
+                    repairTimeoutId = setTimeout(function () {
+                        clearInterval(countdownInterval);
+                        const targetN = state && state.neighborhoods.find(function (item) { return item.id === neighborhoodId; });
+                        const targetIssue = targetN && targetN.issues.find(function (i) { return i.uid === issueUid; });
+                        activeRepair = null;
+                        crewLayer.innerHTML = '';
+
+                        if (targetIssue && !targetIssue.resolved) {
+                            targetIssue.resolved = true;
+                            state.satisfaction = Math.min(100, state.satisfaction + targetIssue.reward);
+                            state.fixedCount += 1;
+                            showToast(targetIssue.title + ' tamir edildi! (+%' + targetIssue.reward + ' Memnuniyet)', 'success');
+                            renderHUD();
+                            if (state.activeNeighborhoodId === neighborhoodId) {
+                                renderStreetMap();
+                            }
+                            renderCityMap();
+                        }
+                    }, 3000);
+                }
+            }
+
+            function openDevModal() {
+                const select = getEl('dev-neighborhood-select');
+                select.innerHTML = '';
+                state.neighborhoods.forEach(function (n) {
+                    const opt = document.createElement('option');
+                    opt.value = n.id;
+                    opt.textContent = n.name;
+                    if (state.activeNeighborhoodId && n.id === state.activeNeighborhoodId) {
+                        opt.selected = true;
+                    }
+                    select.appendChild(opt);
+                });
+                renderDevFacilities();
+                getEl('dev-modal').classList.remove('hidden');
+            }
+
+            function closeDevModal() {
+                getEl('dev-modal').classList.add('hidden');
+            }
+
+            function renderDevFacilities() {
+                const targetId = getEl('dev-neighborhood-select').value;
+                const n = state.neighborhoods.find(function (item) { return item.id === targetId; });
+                if (!n) return;
+
+                const list = getEl('dev-facilities-list');
+                list.innerHTML = '';
+                FACILITY_TEMPLATES.forEach(function (fac) {
+                    const alreadyBuilt = n.facilities.indexOf(fac.id) !== -1;
+                    const card = document.createElement('div');
+                    card.className = 'rounded-2xl border p-4 flex flex-col justify-between gap-3 ' + (alreadyBuilt ? 'bg-emerald-50 border-emerald-200' : 'bg-slate-50 border-slate-200');
+
+                    const top = document.createElement('div');
+                    top.className = 'flex items-start gap-3';
+                    top.innerHTML =
+                        '<div class="w-12 h-12 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-2xl shrink-0 shadow-sm">' + fac.icon + '</div>' +
+                        '<div>' +
+                            '<div class="font-extrabold text-slate-900 text-sm">' + fac.name + '</div>' +
+                            '<div class="text-xs text-slate-600 mt-0.5">' + fac.desc + '</div>' +
+                        '</div>';
+
+                    const bottom = document.createElement('div');
+                    bottom.className = 'flex items-center justify-between pt-2 border-t border-slate-200/70';
+                    bottom.innerHTML =
+                        '<div>' +
+                            '<div class="text-[11px] font-bold text-slate-900">' + fac.cost.toLocaleString('tr-TR') + ' ₺</div>' +
+                            '<div class="text-[11px] font-extrabold text-emerald-600">+%' + fac.reward + ' Memnuniyet</div>' +
+                        '</div>';
+
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    if (alreadyBuilt) {
+                        btn.disabled = true;
+                        btn.className = 'px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold opacity-80 cursor-default';
+                        btn.textContent = '✓ İnşa Edildi';
+                    } else {
+                        btn.className = 'px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shadow-sm transition cursor-pointer';
+                        btn.textContent = 'İnşa Et';
+                        btn.addEventListener('click', function () {
+                            buildFacility(n.id, fac);
+                        });
+                    }
+
+                    bottom.appendChild(btn);
+                    card.appendChild(top);
+                    card.appendChild(bottom);
+                    list.appendChild(card);
+                });
+            }
+
+            function buildFacility(neighborhoodId, fac) {
+                const n = state.neighborhoods.find(function (item) { return item.id === neighborhoodId; });
+                if (!n || n.facilities.indexOf(fac.id) !== -1) return;
+
+                if (state.money < fac.cost) {
+                    showToast('Bu tesis için kasada yeterli para yok! (' + fac.cost.toLocaleString('tr-TR') + ' ₺)', 'error');
+                    return;
+                }
+
+                state.money -= fac.cost;
+                state.satisfaction = Math.min(100, state.satisfaction + fac.reward);
+                state.builtCount += 1;
+                n.facilities.push(fac.id);
+
+                showToast(n.name + ' için ' + fac.name + ' inşa edildi! (+%' + fac.reward + ' Memnuniyet)', 'success');
+                renderHUD();
+                renderDevFacilities();
+                if (state.activeNeighborhoodId === n.id) {
+                    renderStreetMap();
+                }
+            }
+
+            function updateTaxPreview() {
+                const w = Number(getEl('slider-water').value);
+                const c = Number(getEl('slider-clean').value);
+                const m = Number(getEl('slider-maint').value);
+
+                getEl('val-water').textContent = '%' + w;
+                getEl('val-clean').textContent = '%' + c;
+                getEl('val-maint').textContent = '%' + m;
+
+                const total = w + c + m;
+                const income = total * 120;
+                getEl('tax-income-preview').textContent = '+' + income.toLocaleString('tr-TR') + ' ₺';
+
+                const moodEl = getEl('tax-mood-preview');
+                if (total <= 18) {
+                    moodEl.textContent = 'Olumlu (+)';
+                    moodEl.className = 'text-lg font-extrabold text-emerald-600';
+                } else if (total <= 38) {
+                    moodEl.textContent = 'Dengeli';
+                    moodEl.className = 'text-lg font-extrabold text-slate-800';
+                } else if (total <= 65) {
+                    moodEl.textContent = 'Olumsuz (-)';
+                    moodEl.className = 'text-lg font-extrabold text-amber-600';
+                } else {
+                    moodEl.textContent = 'Çok Kötü (--)';
+                    moodEl.className = 'text-lg font-extrabold text-rose-600';
+                }
+            }
+
+            function openTaxModal() {
+                cheatBuffer = '';
+                getEl('slider-water').value = state.taxes.water;
+                getEl('slider-clean').value = state.taxes.clean;
+                getEl('slider-maint').value = state.taxes.maint;
+                updateTaxPreview();
+                getEl('tax-modal').classList.remove('hidden');
+            }
+
+            function closeTaxModal() {
+                cheatBuffer = '';
+                getEl('tax-modal').classList.add('hidden');
+            }
+
+            function saveTaxes() {
+                state.taxes.water = Number(getEl('slider-water').value);
+                state.taxes.clean = Number(getEl('slider-clean').value);
+                state.taxes.maint = Number(getEl('slider-maint').value);
+                closeTaxModal();
+                showToast('Vergi oranları güncellendi!', 'success');
+            }
+
+            function showNextSocialPost() {
+                if (!state || state.isGameOver || state.satisfaction >= 30 || !isSocialLoopActive) {
+                    stopSocialLoop();
+                    return;
+                }
+
+                const banner = getEl('social-media-banner');
+                const userEl = getEl('social-user');
+                const textEl = getEl('social-text');
+                if (!banner || !userEl || !textEl) return;
+
+                const tweet = ANGRY_TWEETS[socialIndex % ANGRY_TWEETS.length];
+                socialIndex = (socialIndex + 1) % ANGRY_TWEETS.length;
+
+                userEl.textContent = tweet.user;
+                textEl.textContent = tweet.text;
+
+                banner.classList.remove('hidden');
+                requestAnimationFrame(function () {
+                    requestAnimationFrame(function () {
+                        banner.classList.add('show');
+                    });
+                });
+
+                socialFadeTimer = setTimeout(function () {
+                    banner.classList.remove('show');
+                    socialCycleTimer = setTimeout(function () {
+                        banner.classList.add('hidden');
+                        socialCycleTimer = setTimeout(showNextSocialPost, 800);
+                    }, 420);
+                }, 3500);
+            }
+
+            function startSocialLoop() {
+                if (isSocialLoopActive) return;
+                isSocialLoopActive = true;
+                showNextSocialPost();
+            }
+
+            function stopSocialLoop() {
+                isSocialLoopActive = false;
+                if (socialFadeTimer) {
+                    clearTimeout(socialFadeTimer);
+                    socialFadeTimer = null;
+                }
+                if (socialCycleTimer) {
+                    clearTimeout(socialCycleTimer);
+                    socialCycleTimer = null;
+                }
+                const banner = getEl('social-media-banner');
+                if (banner) {
+                    banner.classList.remove('show');
+                    banner.classList.add('hidden');
+                }
+            }
+
+            function showElectionScreen() {
+                state.isGameOver = true;
+                stopSocialLoop();
+                if (loopId) {
+                    clearInterval(loopId);
+                    loopId = null;
+                }
+
+                const won = state.satisfaction >= 50;
+                const card = getEl('election-card');
+                const icon = getEl('election-icon');
+                const title = getEl('election-result-title');
+                const desc = getEl('election-result-desc');
+
+                if (won) {
+                    card.className = 'bg-white border-4 border-emerald-500 rounded-3xl p-8 md:p-10 max-w-lg w-full text-center shadow-2xl';
+                    icon.textContent = '🎉🗳️';
+                    title.textContent = 'Seçimleri Kazandınız!';
+                    title.className = 'text-xl md:text-2xl font-extrabold text-emerald-600 mb-3';
+                    desc.textContent = 'Tebrikler! 4 yıllık görev süreniz boyunca halkın güvenini kazandınız ve yeniden Belediye Başkanı seçildiniz.';
+                } else {
+                    card.className = 'bg-white border-4 border-rose-500 rounded-3xl p-8 md:p-10 max-w-lg w-full text-center shadow-2xl';
+                    icon.textContent = '📉🗳️';
+                    title.textContent = 'Seçimleri Kaybettiniz!';
+                    title.className = 'text-xl md:text-2xl font-extrabold text-rose-600 mb-3';
+                    desc.textContent = 'Memnuniyet oranı %50\'nin altında kaldığı için seçmenler değişim istedi ve seçimleri kaybettiniz.';
+                }
+
+                getEl('el-final-sat').textContent = '%' + state.satisfaction;
+                getEl('el-final-money').textContent = state.money.toLocaleString('tr-TR') + ' ₺';
+                getEl('el-fixed-count').textContent = String(state.fixedCount);
+                getEl('el-built-count').textContent = String(state.builtCount);
+                getEl('election-screen').classList.remove('hidden');
+            }
+
+            function tick() {
+                if (!state || state.isGameOver) return;
+
+                state.monthSecondsLeft -= 1;
+                if (state.monthSecondsLeft <= 0) {
+                    state.monthSecondsLeft = SECONDS_PER_MONTH;
+                    if (state.monthIndex === 11) {
+                        if (state.year === 4) {
+                            renderHUD();
+                            showElectionScreen();
+                            return;
+                        }
+                        state.monthIndex = 0;
+                        state.year += 1;
+                        showToast(state.year + '. Yıl başladı! (Ocak)', 'success');
+                    } else {
+                        state.monthIndex += 1;
+                    }
+                }
+
+                state.taxSecondsLeft -= 1;
+                if (state.taxSecondsLeft <= 0) {
+                    state.taxSecondsLeft = TAX_INTERVAL_SECONDS;
+                    const totalTax = state.taxes.water + state.taxes.clean + state.taxes.maint;
+                    const income = totalTax * 120;
+                    state.money += income;
+
+                    let delta = 0;
+                    if (totalTax <= 18) delta += 2;
+                    else if (totalTax > 38 && totalTax <= 65) delta -= 4;
+                    else if (totalTax > 65) delta -= 8;
+
+                    state.satisfaction = Math.max(0, Math.min(100, state.satisfaction + delta));
+                    showToast('Vergiler toplandı! (+' + income.toLocaleString('tr-TR') + ' ₺)', 'success');
+                }
+
+                state.issueSpawnTimer -= 1;
+                if (state.issueSpawnTimer <= 0) {
+                    state.issueSpawnTimer = 28;
+                    const randN = state.neighborhoods[Math.floor(Math.random() * state.neighborhoods.length)];
+                    addRandomIssue(state, randN.id);
+                    renderCityMap();
+                    if (state.activeNeighborhoodId === randN.id) {
+                        renderStreetMap();
+                    }
+                    const totalActive = state.neighborhoods.reduce(function (acc, n) {
+                        return acc + getActiveIssueCount(n);
+                    }, 0);
+                    if (totalActive >= 7) {
+                        state.satisfaction = Math.max(0, state.satisfaction - 2);
+                    }
+                }
+
+                renderHUD();
+
+                if (state.satisfaction < 15) {
+                    state.isGameOver = true;
+                    stopSocialLoop();
+                    if (loopId) {
+                        clearInterval(loopId);
+                        loopId = null;
+                    }
+                    getEl('go-fixed-count').textContent = String(state.fixedCount);
+                    getEl('go-built-count').textContent = String(state.builtCount);
+                    getEl('go-final-money').textContent = state.money.toLocaleString('tr-TR') + ' ₺';
+                    getEl('game-over-screen').classList.remove('hidden');
+                }
+            }
+
+            function startGame() {
+                stopSocialLoop();
+                if (repairTimeoutId) {
+                    clearTimeout(repairTimeoutId);
+                    repairTimeoutId = null;
+                }
+                activeRepair = null;
+                const crewLayer = getEl('street-crew-layer');
+                if (crewLayer) crewLayer.innerHTML = '';
+                if (loopId) {
+                    clearInterval(loopId);
+                    loopId = null;
+                }
+                state = createInitialState();
+                socialIndex = 0;
+                getEl('start-screen').classList.add('hidden');
+                getEl('game-over-screen').classList.add('hidden');
+                getEl('election-screen').classList.add('hidden');
+                const app = getEl('game-app');
+                app.classList.remove('hidden');
+                app.classList.add('flex');
+                closeNeighborhood();
+                renderHUD();
+                loopId = setInterval(tick, 1000);
+            }
+
+            window.__startGame = startGame;
+
+            function bindEvents() {
+                const startBtn = getEl('btn-start-game');
+                if (startBtn) startBtn.addEventListener('click', startGame);
+                getEl('btn-restart-game').addEventListener('click', startGame);
+                getEl('btn-election-restart').addEventListener('click', startGame);
+                getEl('btn-back-to-map').addEventListener('click', closeNeighborhood);
+                getEl('btn-close-popover').addEventListener('click', closeIssuePopover);
+                getEl('btn-pop-solve').addEventListener('click', solveSelectedIssue);
+                getEl('btn-open-dev').addEventListener('click', openDevModal);
+                getEl('btn-street-dev').addEventListener('click', openDevModal);
+                getEl('btn-close-dev').addEventListener('click', closeDevModal);
+                getEl('dev-neighborhood-select').addEventListener('change', renderDevFacilities);
+                getEl('btn-open-taxes').addEventListener('click', openTaxModal);
+                getEl('btn-close-taxes').addEventListener('click', closeTaxModal);
+                getEl('btn-save-taxes').addEventListener('click', saveTaxes);
+                getEl('slider-water').addEventListener('input', updateTaxPreview);
+                getEl('slider-clean').addEventListener('input', updateTaxPreview);
+                getEl('slider-maint').addEventListener('input', updateTaxPreview);
+
+                document.addEventListener('keydown', function (e) {
+                    const taxModal = getEl('tax-modal');
+                    if (!taxModal || taxModal.classList.contains('hidden')) return;
+                    if (e.ctrlKey || e.metaKey || e.altKey) return;
+                    if (e.key && e.key.length === 1) {
+                        cheatBuffer = (cheatBuffer + e.key.toLowerCase()).slice(-CHEAT_CODE.length);
+                        if (cheatBuffer === CHEAT_CODE) {
+                            cheatBuffer = '';
+                            if (state) {
+                                state.money += 100000;
+                                renderHUD();
+                                showToast('Hile Aktif: +100.000 ₺ eklendi!', 'success');
+                            }
+                        }
+                    }
+                });
+            }
+
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', bindEvents);
+            } else {
+                bindEvents();
+            }
+        })();
+    </script>
+</body>
+</html>
