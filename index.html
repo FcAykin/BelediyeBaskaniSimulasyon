@@ -192,6 +192,7 @@
 
       <!-- Sağ: Aksiyon Butonları -->
       <div class="flex items-center gap-1.5 sm:gap-2">
+        <button id="btn-restart" type="button" title="Baştan başla" aria-label="Baştan başla" class="px-3 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-xs md:text-sm cursor-pointer">🔄</button>
         <button id="btn-open-requests" type="button" class="relative px-3 py-2 rounded-xl bg-violet-600 hover:bg-violet-700 text-xs md:text-sm font-bold text-white shadow-sm flex items-center gap-1 transition active:scale-95 cursor-pointer">
           <span>📋</span>
           <span>Talepler</span>
@@ -1298,6 +1299,7 @@ renderCityMap();
   }
 
   function showElectionResult(won) {
+    if (!won || state.term === 2) endSave();
     const modal = $('modal-end');
     if (won) {
       for (let i = 0; i < 70; i++) {
@@ -1354,7 +1356,8 @@ renderCityMap();
           const modal = $('modal-end');
           modal.classList.remove('hidden');
           modal.classList.add('flex');
-          $('end-emoji').textContent = '🚨';
+          endSave();
+      $('end-emoji').textContent = '🚨';
           $('end-title').textContent = 'Erken İstifa!';
           $('end-desc').textContent = 'Halk memnuniyeti %15 altına düştü ve büyük protestolar sonucu görevi bırakmak zorunda kaldınız.';
           $('btn-end-action').textContent = 'Yeniden Dene';
@@ -1480,7 +1483,58 @@ renderCityMap();
         startTimers();
       }
 
-      window.__joinElection = handleJoinElection;
+      // ---------- Otomatik kayıt ----------
+  const SAVE_KEY = 'belediye-sim-kayit-v1';
+  let gameOver = false;
+
+  function saveGame() {
+    if (gameOver || !state.districts.length) return;
+    // Yarım kalan tamirin ücreti iade edilmiş olarak kaydedilir
+    const d = state.districts.find((x) => x.id === state.activeDistrictId);
+    const repairing = d?.issues.find((i) => i.id === state.activeRepair);
+    const data = { ...state, budget: state.budget + (repairing ? repairing.cost : 0), activeDistrictId: null, activeRepair: null, isRunning: false, isMotorcadeActive: false };
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify({ state: data, requestIdCounter, issueIdCounter })); } catch (e) {}
+  }
+
+  function endSave() {
+    gameOver = true;
+    try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
+  }
+
+  function loadGame() {
+    let save;
+    try { save = JSON.parse(localStorage.getItem(SAVE_KEY)); } catch (e) {}
+    if (!save?.state?.districts?.length) return;
+    Object.assign(state, save.state);
+    requestIdCounter = save.requestIdCounter;
+    issueIdCounter = save.issueIdCounter;
+    state.districts.forEach((d) => { d.resolvedTemp = []; });
+    $('screen-start').classList.add('hidden');
+    $('hud').classList.remove('hidden');
+    $('game-area').classList.remove('hidden');
+    $('tax-slider').value = state.taxRate;
+    updateTaxPreview();
+    renderCityMap();
+    updateHUD();
+    if (state.year > 4) {
+      handleElectionEnd();
+      return;
+    }
+    state.isRunning = true;
+    startTimers();
+    showToast('Kayıtlı oyunun yüklendi.', 'success');
+  }
+
+  setInterval(saveGame, 1000);
+  window.addEventListener('pagehide', saveGame);
+  document.addEventListener('visibilitychange', saveGame);
+  $('btn-restart').addEventListener('click', () => {
+    if (!confirm('Kayıtlı oyun silinip baştan başlansın mı?')) return;
+    endSave();
+    location.reload();
+  });
+
+  window.__joinElection = handleJoinElection;
       window.__startTerm = handleStartTerm;
 
       let eventsBound = false;
@@ -1536,8 +1590,9 @@ renderCityMap();
         document.addEventListener('DOMContentLoaded', bindEvents);
       } else {
         bindEvents();
-      }
-    })();
+  }
+  loadGame();
+})();
   </script>
 </body>
 </html>
