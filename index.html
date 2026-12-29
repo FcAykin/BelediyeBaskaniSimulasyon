@@ -868,6 +868,8 @@
         return `<g transform="translate(${x}, ${y})">${art}</g>`;
       }
 
+      const COASTAL_IDS = [4, 5, 6, 7];
+
       function collectIncome(fac) {
     const amount = fac.pending;
     if (!amount) return;
@@ -1177,7 +1179,7 @@ const p = BUILDING_PLOTS[fac.plot];
             <div>
               <div class="text-sm font-extrabold text-white">${f.name}</div>
               <div class="text-xs text-emerald-300 font-bold">Memnuniyet: +%${f.boost} (bir kez)</div>
-          <div class="text-xs text-amber-300">Aylık gelir: ${formatMoney(f.cost / 10)}${f.coastal ? '. Sadece sahil mahalleleri' : ''}</div>
+          <div class="text-xs text-amber-300">Aylık gelir: ${formatMoney(Math.round(f.cost / 12))}${f.coastal ? '. Sadece sahil mahalleleri' : ''}</div>
             </div>
             <button data-build="${f.id}" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-extrabold text-white cursor-pointer">
               Kur (${formatMoney(f.cost)})
@@ -1205,10 +1207,20 @@ const p = BUILDING_PLOTS[fac.plot];
           return;
         }
         const used = d.facilities.map((f) => f.plot);
-        const order = fac.coastal ? [6, 7, 8, 9, 10, 11] : BUILDING_PLOTS.map((_, i) => (d.plotOffset + i) % BUILDING_PLOTS.length);
-        const plot = order.find((i) => !used.includes(i));
+        const coast = [6, 7, 8, 9, 10, 11];
+        const all = BUILDING_PLOTS.map((_, i) => (d.plotOffset + i) % BUILDING_PLOTS.length);
+        const inlandFirst = [...all.filter((i) => !coast.includes(i)), ...all.filter((i) => coast.includes(i))];
+        let plot = (fac.coastal ? coast : inlandFirst).find((i) => !used.includes(i));
+        if (fac.coastal && plot === undefined) {
+          const spare = inlandFirst.find((i) => !used.includes(i));
+          const moved = d.facilities.find((x) => coast.includes(x.plot));
+          if (spare !== undefined && moved) {
+            plot = moved.plot;
+            moved.plot = spare;
+          }
+        }
         if (plot === undefined) {
-          showToast(fac.coastal ? 'Sahil sırasında boş parsel yok!' : 'Bu mahalledeki tüm tesis parselleri dolu!', 'warn');
+          showToast('Bu mahalledeki tüm tesis parselleri dolu!', 'warn');
           return;
         }
             state.budget -= fac.cost;
@@ -1263,6 +1275,65 @@ renderCityMap();
           card.classList.replace('social-visible', 'social-hidden');
           card.style.zIndex = '';
         }, posts.length * 3500);
+      }
+
+      function showNews(title, text) {
+        let box = $('news-box');
+        if (!box) {
+          box = document.createElement('div');
+          box.id = 'news-box';
+          box.style.cssText = 'position:fixed;left:8px;right:8px;top:calc(env(safe-area-inset-top, 0px) + 72px);z-index:55;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none';
+          document.body.appendChild(box);
+        }
+        const el = document.createElement('div');
+        el.style.cssText = 'pointer-events:auto;cursor:pointer;width:100%;max-width:520px;background:#fff;color:#0f172a;border-radius:10px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.45)';
+        el.innerHTML = `<div style="background:#dc2626;color:#fff;font-weight:900;font-size:12px;padding:4px 10px">📺 SON DAKİKA · ${title}</div><div style="padding:8px 10px;font-weight:700;font-size:13px">${text}</div>`;
+        el.onclick = () => el.remove();
+        box.appendChild(el);
+        setTimeout(() => el.remove(), 10000);
+      }
+
+      function checkDisaster() {
+        if (!state.disasterIn) return;
+        state.disasterIn--;
+        if (state.disasterIn > 0) return;
+        const pick = (list) => list[Math.floor(Math.random() * list.length)];
+        const type = pick(['Deprem', 'Sel', 'Heyelan', 'Yangın']);
+        const built = state.districts.filter((x) => x.facilities.some((f) => f.id === 'apt'));
+        const d = pick(type === 'Deprem' && built.length ? built : state.districts);
+        state.approval = Math.max(15, state.approval - 20);
+        let extra = 'Memnuniyet 20 puan düştü.';
+        if (type === 'Deprem') {
+          const apts = d.facilities.filter((f) => f.id === 'apt').sort(() => Math.random() - 0.5);
+          const fallen = apts.slice(0, Math.ceil(apts.length / 2));
+          d.facilities = d.facilities.filter((f) => !fallen.includes(f));
+          const paid = fallen.length * 10000;
+          state.budget = Math.max(0, state.budget - paid);
+          extra = fallen.length
+            ? `${fallen.length} bina yıkıldı (${fallen.map((f) => f.name).join(', ')}). Bina sahiplerine toplam ${formatMoney(paid)} ödendi. ${extra}`
+            : `Yıkılan bina yok. ${extra}`;
+        }
+        showNews('DOĞAL AFET', `${d.name} mahallesinde ${type.toLocaleLowerCase('tr')} afeti oldu. ${extra}`);
+        renderCityMap();
+        if (state.activeDistrictId === d.id) renderStreetMap();
+      }
+
+      function scheduleDisaster() {
+        // Memnuniyet 100 olunca afet 2 ay sonraya planlanır
+        if (!state.disasterIn && Math.round(state.approval) >= 100) state.disasterIn = 2;
+      }
+
+      function checkInspection() {
+        // Kasa 100.000'in üzerine her 5. çıkışında bir kez ceza
+        const above = state.budget > 100000;
+        if (above && !state.wasAbove) {
+          state.overCount = (state.overCount || 0) + 1;
+          if (state.overCount % 5 === 0) {
+            state.budget -= 50000;
+            showNews('MÜFETTİŞ İNCELEMESİ', `Belediye müfettiş incelemesinde ceza yedi! Kasadan ${formatMoney(50000)} silindi.`);
+          }
+        }
+        state.wasAbove = state.budget > 100000;
       }
 
       function startSocialLoop() {
@@ -1402,7 +1473,7 @@ renderCityMap();
             state.monthSecondsLeft = SECONDS_PER_MONTH;
             state.monthIndex++;
             state.monthsElapsed++;
-        state.districts.forEach((d) => d.facilities.forEach((f) => { f.pending += f.cost / 10; }));
+        state.districts.forEach((d) => d.facilities.forEach((f) => { f.pending += Math.round(f.cost / 12); }));
         renderCityMap();
         if (state.activeDistrictId !== null) renderStreetMap();
             if (state.monthIndex >= 12) {
@@ -1414,6 +1485,7 @@ renderCityMap();
                 return;
               }
             }
+            checkDisaster();
             // 3 ayda 1 talep gelir
             if (state.monthsElapsed % 3 === 0) {
               spawnCitizenRequest();
@@ -1426,6 +1498,8 @@ renderCityMap();
             collectTax();
           }
 
+          scheduleDisaster();
+          checkInspection();
           checkEarlyResignation();
           updateHUD();
         }, 1000);
