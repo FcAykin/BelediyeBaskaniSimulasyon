@@ -1,0 +1,1 @@
+Yeni oyunumuz ile belediye başkanı olup 4 sene sonraki seçimlere kadar halkı memnun etmek zorundasın sorunları çözmen ve şehri geliştirmen için tek kaynağın vergiler hadi bakalım halkı vergilerle boğmadan şehri geliştirip seçimi kazanabilecek msn dikkat et memnuniyet 30un altına düşerse sosyal medyada linç yersin 15in altında halk seni koltuğundan indirir keyifli oyunlar
