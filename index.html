@@ -373,7 +373,7 @@
   </main>
 
   <!-- Toast Bildirim Alanı -->
-  <div id="toast-container" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 flex flex-col items-center gap-2 pointer-events-none"></div>
+  <div id="toast-container" class="fixed bottom-3 right-3 z-50 flex flex-col items-end gap-1 pointer-events-none" style="max-width:45vw"></div>
 
   <!-- ================= MODALLAR ================= -->
   <div id="modal-issue" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm">
@@ -460,7 +460,7 @@
     (() => {
       const MONTHS = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
       const TAX_INTERVAL_SECONDS = 60;
-      const SECONDS_PER_MONTH = 15;
+      const SECONDS_PER_MONTH = 30;
       const CHEAT_CODE = 'banaparaver';
 
       const BASE_DISTRICTS = [
@@ -511,20 +511,20 @@
       ];
 
       const ISSUE_TEMPLATES = [
-        { type: 'SU', title: 'Su Borusu Patlağı', icon: '💧', desc: 'Ana şebeke borusu patladı, sokakta su birikti.', cost: 1000, boost: 3, truckColor: '#0284c7', boxColor: '#0ea5e9' },
-        { type: 'KANAL', title: 'Kanalizasyon Tıkanıklığı', icon: '☣️', desc: 'Rögar tıkandı, acil vidanjör ekibi gerekiyor.', cost: 1500, boost: 4, truckColor: '#7c3aed', boxColor: '#65a30d' },
-        { type: 'ÇÖP', title: 'Çöp Birikimi', icon: '🗑️', desc: 'Konteynerler taştı, temizlik aracı bekleniyor.', cost: 1000, boost: 3, truckColor: '#16a34a', boxColor: '#d97706' },
-        { type: 'ELEK', title: 'Sokak Lambası Arızası', icon: '💡', desc: 'Cadde karanlıkta kaldı, elektrik ekibi lazım.', cost: 2000, boost: 4, truckColor: '#f59e0b', boxColor: '#334155' },
-        { type: 'YOL', title: 'Asfalt Çökmesi', icon: '🕳️', desc: 'Yolda derin çukur oluştu, araçlar geçemiyor.', cost: 2500, boost: 5, truckColor: '#e11d48', boxColor: '#44403c' }
+        { type: 'SU', title: 'Su Borusu Patlağı', icon: '💧', desc: 'Ana şebeke borusu patladı, sokakta su birikti.', cost: 1000, boost: 1, truckColor: '#0284c7', boxColor: '#0ea5e9' },
+        { type: 'KANAL', title: 'Kanalizasyon Tıkanıklığı', icon: '☣️', desc: 'Rögar tıkandı, acil vidanjör ekibi gerekiyor.', cost: 1500, boost: 1, truckColor: '#7c3aed', boxColor: '#65a30d' },
+        { type: 'ÇÖP', title: 'Çöp Birikimi', icon: '🗑️', desc: 'Konteynerler taştı, temizlik aracı bekleniyor.', cost: 1000, boost: 1, truckColor: '#16a34a', boxColor: '#d97706' },
+        { type: 'ELEK', title: 'Sokak Lambası Arızası', icon: '💡', desc: 'Cadde karanlıkta kaldı, elektrik ekibi lazım.', cost: 2000, boost: 1, truckColor: '#f59e0b', boxColor: '#334155' },
+        { type: 'YOL', title: 'Asfalt Çökmesi', icon: '🕳️', desc: 'Yolda derin çukur oluştu, araçlar geçemiyor.', cost: 2500, boost: 1, truckColor: '#e11d48', boxColor: '#44403c' }
       ];
 
       const FACILITY_TEMPLATES = [
-        { id: 'park', name: 'Park', cost: 5000, boost: 5, img: 'park.jpg' },
-        { id: 'gym', name: 'Spor Salonu', cost: 12000, boost: 9, img: 'spor_salonu.jpg' },
-        { id: 'culture', name: 'Kültür Merkezi', cost: 20000, boost: 13, img: 'kultur_merkezi.jpg' },
-        { id: 'mall', name: 'AVM', cost: 28000, boost: 16, img: 'avm.jpg' },
-        { id: 'stadium', name: 'Stadyum', cost: 35000, boost: 20, img: 'stadyum.jpg' },
-{ id: 'port', name: 'Liman', cost: 40000, boost: 25, coastal: true }
+        { id: 'park', name: 'Park', cost: 5000, boost: 3, img: 'park.jpg' },
+        { id: 'gym', name: 'Spor Salonu', cost: 12000, boost: 6, img: 'spor_salonu.jpg' },
+        { id: 'culture', name: 'Kültür Merkezi', cost: 20000, boost: 9, img: 'kultur_merkezi.jpg' },
+        { id: 'mall', name: 'AVM', cost: 28000, boost: 12, img: 'avm.jpg' },
+        { id: 'stadium', name: 'Stadyum', cost: 35000, boost: 15, img: 'stadyum.jpg' },
+{ id: 'port', name: 'Liman', cost: 40000, boost: 18, coastal: true }
       ];
 
       const CITIZEN_NAMES = [
@@ -589,7 +589,7 @@
           warn: 'bg-amber-950/95 border-amber-400/60 text-amber-200',
           danger: 'bg-rose-950/95 border-rose-400/60 text-rose-200'
         };
-        el.className = `toast-anim px-4 py-2.5 rounded-xl border shadow-lg text-xs font-extrabold ${tones[tone] || tones.info}`;
+        el.className = `toast-anim px-2.5 py-1.5 rounded-lg border shadow-lg text-[10px] font-bold ${tones[tone] || tones.info}`;
         el.textContent = msg;
         $('toast-container').appendChild(el);
         setTimeout(() => el.remove(), 2700);
@@ -699,10 +699,19 @@
       }
       if (d.facilities.some((f) => f.pending > 0)) {
         const coin = document.createElementNS('http://www.w3.org/2000/svg', 'g');
-        coin.setAttribute('transform', `translate(${d.cx + 46}, ${d.cy - 38})`);
-        coin.setAttribute('pointer-events', 'none');
-        coin.innerHTML = '<circle r="18" fill="#facc15" stroke="#fff" stroke-width="3.5"/><text y="7" text-anchor="middle" font-size="21" font-weight="900" fill="#713f12">₺</text>';
-        bLayer.appendChild(coin);
+        coin.setAttribute('transform', `translate(${d.cx + 92}, ${d.cy - 38})`);
+        coin.style.cursor = 'pointer';
+        coin.innerHTML = '<circle r="42" fill="transparent"/><circle r="26" fill="#facc15" stroke="#fff" stroke-width="4"/><text y="10" text-anchor="middle" font-size="30" font-weight="900" fill="#713f12">₺</text>';
+        coin.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const total = d.facilities.reduce((t, f) => t + f.pending, 0);
+          d.facilities.forEach((f) => { f.pending = 0; });
+          state.budget += total;
+          updateHUD();
+          renderCityMap();
+          showToast(`${d.name}: +${formatMoney(total)}`, 'success');
+        });
+        queueMicrotask(() => bLayer.appendChild(coin));
       }
       const poly = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
           poly.setAttribute('points', d.points);
@@ -814,67 +823,52 @@
       }
 
       function getFacilitySVG(facId, x, y, w, h) {
-    const cx = x + w / 2, cy = y + h / 2;
-    if (facId === 'port') {
-      return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="#0ea5e9" stroke="#075985" stroke-width="2.5"/>
-      <rect x="${x+4}" y="${y+4}" width="${w-8}" height="40" fill="#a8a29e"/>
-      <path d="M${x+22} ${y+44} V${y+10} H${x+72} M${x+62} ${y+10} V${y+30}" stroke="#f59e0b" stroke-width="6" fill="none"/>
-      <rect x="${x+w-38}" y="${y+16}" width="13" height="13" fill="#dc2626"/><rect x="${x+w-23}" y="${y+16}" width="13" height="13" fill="#16a34a"/>
-      <path d="M${x+14} ${y+70} H${x+w-10} L${x+w-24} ${y+94} H${x+28} Z" fill="#1e293b"/>
-      <rect x="${x+32}" y="${y+56}" width="22" height="14" fill="#f8fafc"/><rect x="${x+58}" y="${y+60}" width="28" height="10" fill="#ea580c"/>`;
-    }
+        const R = (rx, ry, rw, rh, fill, extra = '') => `<rect x="${rx}" y="${ry}" width="${rw}" height="${rh}" fill="${fill}" ${extra}/>`;
+        const P = (d, fill, extra = '') => `<path d="${d}" fill="${fill}" ${extra}/>`;
+        const C = (cx, cy, r, fill) => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${fill}"/>`;
+        const m = w / 2;
+        const base = (sky, ground) => R(0, 0, w, h, sky, 'rx="10"') + R(0, 78, w, h - 78, ground, 'rx="8"') + `<ellipse cx="${m}" cy="94" rx="${m - 8}" ry="6" fill="#000" opacity=".18"/>`;
+        const wins = (x0, y0, cols, rows, gx, gy) => Array.from({ length: cols * rows }, (_, i) => R(x0 + (i % cols) * gx, y0 + Math.floor(i / cols) * gy, gx - 5, gy - 6, '#7dd3fc', 'stroke="#f8fafc" stroke-width="1.5"')).join('');
+        const tree = (tx, ty) => R(tx - 3, ty, 6, 18, '#78350f') + C(tx, ty - 6, 13, '#166534') + C(tx - 8, ty + 1, 9, '#15803d') + C(tx + 8, ty, 9, '#16a34a') + C(tx - 3, ty - 11, 6, '#4ade80');
+        let art = '';
         if (facId === 'park') {
-          return `
-            <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="#4ade80" stroke="#166534" stroke-width="2.5"/>
-            <path d="M${x} ${cy} H${x+w} M${cx} ${y} V${y+h}" stroke="#e7e5e4" stroke-width="7"/>
-            <circle cx="${cx}" cy="${cy}" r="16" fill="#38bdf8" stroke="#f8fafc" stroke-width="3"/>
-            <circle cx="${cx}" cy="${cy}" r="5" fill="#e0f2fe"/>
-            <circle cx="${x+22}" cy="${y+24}" r="12" fill="#15803d"/>
-            <circle cx="${x+w-22}" cy="${y+24}" r="11" fill="#16a34a"/>
-            <circle cx="${x+22}" cy="${y+h-26}" r="11" fill="#15803d"/>
-            <circle cx="${x+w-22}" cy="${y+h-26}" r="12" fill="#166534"/>
-          `;
+          art = base('#bae6fd', '#4ade80') + P(`M${m - 10} 78 Q${m + 22} 92 ${m - 26} ${h} H${m + 8} Q${m + 42} 90 ${m + 6} 78Z`, '#e7d3a8')
+            + tree(20, 66) + tree(w - 20, 62)
+            + `<ellipse cx="${m}" cy="70" rx="24" ry="9" fill="#38bdf8" stroke="#cbd5e1" stroke-width="4"/>`
+            + P(`M${m} 68 V40 M${m} 44 q-14 -6 -16 18 M${m} 44 q14 -6 16 18`, 'none', 'stroke="#e0f2fe" stroke-width="3" stroke-linecap="round"')
+            + R(12, 90, 28, 5, '#92400e') + R(12, 83, 28, 4, '#b45309') + R(15, 95, 3, 6, '#44403c') + R(34, 95, 3, 6, '#44403c');
+        } else if (facId === 'gym') {
+          art = base('#bae6fd', '#a8a29e') + R(12, 42, w - 24, 52, '#e2e8f0')
+            + P(`M8 44 Q${m} 4 ${w - 8} 44Z`, '#2563eb', 'stroke="#1e3a8a" stroke-width="2"')
+            + wins(18, 48, 5, 1, (w - 32) / 5, 22) + R(m - 12, 72, 24, 22, '#1e3a8a')
+            + P(`M${m - 14} 32 H${m + 14}`, 'none', 'stroke="#fff" stroke-width="4"') + R(m - 20, 24, 7, 16, '#fff') + R(m + 13, 24, 7, 16, '#fff');
+        } else if (facId === 'culture') {
+          art = base('#e0f2fe', '#d6d3d1') + R(14, 40, w - 28, 48, '#fef3c7')
+            + P(`M8 40 L${m} 10 L${w - 8} 40Z`, '#d97706', 'stroke="#78350f" stroke-width="2"') + C(m, 29, 7, '#fef3c7')
+            + Array.from({ length: 5 }, (_, i) => R(20 + i * (w - 47) / 4, 44, 7, 42, '#fff', 'stroke="#a8a29e"')).join('')
+            + R(m - 7, 62, 14, 26, '#7c2d12') + R(10, 87, w - 20, 5, '#f5f5f4') + R(6, 92, w - 12, 5, '#a8a29e');
+        } else if (facId === 'mall') {
+          art = base('#bae6fd', '#57534e') + R(10, 22, w - 20, 72, '#f1f5f9', 'stroke="#64748b"') + R(m - 24, 10, 48, 16, '#be185d', 'rx="3"')
+            + `<text x="${m}" y="22" text-anchor="middle" font-size="11" font-weight="900" fill="#fff">AVM</text>`
+            + wins(16, 30, 5, 2, (w - 28) / 5, 20)
+            + Array.from({ length: 8 }, (_, i) => R(10 + i * (w - 20) / 8, 70, (w - 20) / 8, 8, i % 2 ? '#fff' : '#e11d48')).join('')
+            + R(m - 13, 78, 26, 16, '#0369a1') + P(`M${m} 78 V94`, 'none', 'stroke="#fff"');
+        } else if (facId === 'stadium') {
+          art = base('#1e3a8a', '#65a30d') + `<ellipse cx="${m}" cy="66" rx="${m - 6}" ry="34" fill="#cbd5e1" stroke="#475569" stroke-width="3"/><ellipse cx="${m}" cy="64" rx="${m - 16}" ry="25" fill="#dc2626"/>`
+            + R(m - 30, 50, 60, 30, '#22c55e', 'stroke="#fff" stroke-width="2"') + P(`M${m} 50 V80`, 'none', 'stroke="#fff"') + `<circle cx="${m}" cy="65" r="7" fill="none" stroke="#fff"/>`
+            + [12, w - 12].map((px) => P(`M${px} 70 V14`, 'none', 'stroke="#e2e8f0" stroke-width="3"') + R(px - 8, 7, 16, 9, '#fef08a', 'rx="2"')).join('');
+        } else if (facId === 'port') {
+          art = R(0, 0, w, h, '#0284c7', 'rx="10"') + R(4, 4, w - 8, 44, '#a8a29e')
+            + P(`M22 48 V8 M10 14 H76 M62 14 V32`, 'none', 'stroke="#f59e0b" stroke-width="5"')
+            + [['#dc2626', 0, 0], ['#16a34a', 17, 0], ['#2563eb', 8, -12]].map(([c, dx, dy]) => R(w - 42 + dx, 32 + dy, 16, 11, c, 'stroke="#fff"')).join('')
+            + P(`M10 70 H${w - 8} L${w - 22} 94 H26Z`, '#1e293b') + P(`M18 84 H${w - 16}`, 'none', 'stroke="#dc2626" stroke-width="4"')
+            + R(22, 52, 22, 18, '#f8fafc') + R(30, 43, 7, 10, '#dc2626') + R(50, 60, 18, 10, '#ea580c') + R(70, 60, 18, 10, '#0d9488')
+            + P(`M6 98 q8 -5 16 0 t16 0 t16 0 t16 0 t16 0`, 'none', 'stroke="#bae6fd" stroke-width="2"');
         }
-        if (facId === 'mall') {
-          return `
-            <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="#cbd5e1" stroke="#334155" stroke-width="2.5"/>
-            <rect x="${x+10}" y="${y+12}" width="${w-44}" height="${h-36}" rx="5" fill="#f8fafc" stroke="#475569" stroke-width="1.8"/>
-            <rect x="${x+16}" y="${y+22}" width="${w-56}" height="24" rx="3" fill="#38bdf8" opacity="0.85"/>
-            <rect x="${x+16}" y="${y+54}" width="${w-56}" height="22" rx="3" fill="#0ea5e9" opacity="0.72"/>
-            <rect x="${x+w-28}" y="${y+14}" width="20" height="${h-40}" rx="3" fill="#334155"/>
-            <line x1="${x+w-24}" y1="${y+28}" x2="${x+w-12}" y2="${y+28}" stroke="#f8fafc" stroke-width="1.5"/>
-            <line x1="${x+w-24}" y1="${y+46}" x2="${x+w-12}" y2="${y+46}" stroke="#f8fafc" stroke-width="1.5"/>
-            <line x1="${x+w-24}" y1="${y+64}" x2="${x+w-12}" y2="${y+64}" stroke="#f8fafc" stroke-width="1.5"/>
-          `;
-        }
-        if (facId === 'culture') {
-          return `
-            <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="#e2e8f0" stroke="#475569" stroke-width="2.5"/>
-            <rect x="${x+12}" y="${y+14}" width="${w-24}" height="44" rx="5" fill="#94a3b8" stroke="#334155" stroke-width="1.8"/>
-            <rect x="${cx-18}" y="${y+14}" width="36" height="44" fill="#38bdf8" opacity="0.75"/>
-            <path d="M${x+18} ${y+h-22} A 34 20 0 0 1 ${x+w-18} ${y+h-22}" fill="#cbd5e1" stroke="#64748b" stroke-width="1.8"/>
-            <circle cx="${cx}" cy="${y+h-30}" r="8" fill="#22c55e"/>
-          `;
-        }
-        if (facId === 'gym') {
-          return `
-            <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="#fca5a5" stroke="#991b1b" stroke-width="2.5"/>
-            <rect x="${x+12}" y="${y+14}" width="${w-24}" height="${h-40}" rx="8" fill="#ef4444" stroke="#f8fafc" stroke-width="1.8"/>
-            <rect x="${x+24}" y="${y+26}" width="${w-48}" height="${h-64}" rx="4" fill="#0ea5e9" opacity="0.7"/>
-          `;
-        }
-        return `
-          <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="#475569" stroke="#1e293b" stroke-width="2.5"/>
-          <ellipse cx="${cx}" cy="${cy-6}" rx="${w*0.4}" ry="${h*0.34}" fill="#e2e8f0"/>
-          <ellipse cx="${cx}" cy="${cy-6}" rx="${w*0.28}" ry="${h*0.24}" fill="#16a34a" stroke="#f8fafc" stroke-width="1.8"/>
-          <line x1="${cx}" y1="${cy-6-h*0.24}" x2="${cx}" y2="${cy-6+h*0.24}" stroke="#f8fafc" stroke-width="1.2"/>
-          <circle cx="${cx}" cy="${cy-6}" r="7" fill="none" stroke="#f8fafc" stroke-width="1.2"/>
-        `;
+        return `<g transform="translate(${x}, ${y})">${art}</g>`;
       }
 
-      const COASTAL_IDS = [4, 5, 6, 7];
-
-  function collectIncome(fac) {
+      function collectIncome(fac) {
     const amount = fac.pending;
     if (!amount) return;
     fac.pending = 0;
@@ -905,14 +899,24 @@
   }
 
   function getApartmentSVG(floors, w) {
-    const top = 98 - floors * 26;
-    let win = '';
+    const R = (x, y, rw, rh, fill, extra = '') => `<rect x="${x}" y="${y}" width="${rw}" height="${rh}" fill="${fill}" ${extra}/>`;
+    const C = (x, y, r, fill) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}"/>`;
+    const m = w / 2, bw = w * 0.62, left = m - bw / 2, fh = 22, top = 94 - floors * fh;
+    const [wall, roof] = [['#fde68a', '#b91c1c'], ['#fdba74', '#7c2d12'], ['#e2e8f0', '#1e3a8a']][floors - 1];
+    const tree = (x) => R(x - 2, 78, 5, 16, '#78350f') + C(x, 72, 11, '#166534') + C(x - 6, 79, 8, '#15803d') + C(x + 6, 78, 8, '#16a34a') + C(x - 2, 68, 5, '#4ade80');
+    const win = (x, y) => R(x, y, 14, 13, '#7dd3fc', 'stroke="#fff" stroke-width="2"') + `<path d="M${x + 7} ${y}v13M${x} ${y + 6.5}h14" stroke="#fff"/>` + R(x - 2, y + 14, 18, 2.5, '#78716c');
+    let art = R(0, 0, w, 124, '#bae6fd', 'rx="10"') + R(0, 78, w, 46, '#4ade80', 'rx="8"')
+      + `<ellipse cx="${m}" cy="94" rx="${bw / 2 + 8}" ry="5" fill="#000" opacity=".2"/>`
+      + R(left + bw - 18, top - 16, 8, 16, '#57534e')
+      + R(left, top, bw, floors * fh, wall, 'stroke="#57534e" stroke-width="1.5"')
+      + `<path d="M${left - 7} ${top} L${m} ${top - 19} L${left + bw + 7} ${top}Z" fill="${roof}" stroke="#451a03" stroke-width="1.5"/>`;
     for (let k = 0; k < floors; k++) {
-      [0.27, 0.45, 0.63].forEach((r) => { win += `<rect x="${w * r}" y="${top + 6 + k * 26}" width="${w * 0.1}" height="14" rx="2" fill="#bae6fd" stroke="#334155"/>`; });
+      const y = top + 4 + k * fh;
+      art += win(left + 7, y) + win(left + bw - 21, y);
+      if (k < floors - 1) art += win(m - 7, y) + R(left, y + fh - 4, bw, 2, '#a8a29e');
     }
-    return `<rect width="${w}" height="124" rx="10" fill="#bbf7d0" stroke="#166534" stroke-width="2"/>
-      <rect x="${w * 0.2}" y="${top}" width="${w * 0.6}" height="${floors * 26}" fill="#fdba74" stroke="#9a3412" stroke-width="2"/>
-      <path d="M${w * 0.15} ${top} L${w / 2} ${top - 16} L${w * 0.85} ${top} Z" fill="#b91c1c"/>${win}`;
+    return art + R(m - 7, 77, 14, 17, '#7c2d12', 'rx="2"') + C(m + 3, 86, 1.5, '#facc15') + R(m - 10, 74, 20, 4, roof)
+      + `<path d="M${m - 6} 94 h12 l6 12 h-24Z" fill="#d6d3d1"/>` + tree(12) + tree(w - 12);
   }
 
   function renderStreetMap() {
@@ -988,6 +992,7 @@ const p = BUILDING_PLOTS[fac.plot];
       function spawnIssueInDistrict(districtId) {
         const d = state.districts.find((x) => x.id === districtId);
         if (!d || d.issues.length >= 3) return;
+        if (!d.issues.length && state.districts.filter((x) => x.issues.length).length >= 4) return;
         const tpl = ISSUE_TEMPLATES[Math.floor(Math.random() * ISSUE_TEMPLATES.length)];
         const roadY = Math.random() < 0.5 ? 198 : 368;
         const roadX = 110 + Math.floor(Math.random() * 780);
@@ -1015,7 +1020,7 @@ const p = BUILDING_PLOTS[fac.plot];
         $('issue-title').textContent = issue.title;
         $('issue-desc').textContent = issue.desc;
         $('issue-cost').textContent = formatMoney(issue.cost);
-        $('issue-boost').textContent = `+${issue.boost}`;
+        $('issue-boost').textContent = '+1';
         $('modal-issue').classList.remove('hidden');
         $('modal-issue').classList.add('flex');
       }
@@ -1076,11 +1081,11 @@ const p = BUILDING_PLOTS[fac.plot];
               state.activeRepair = null;
               d.issues = d.issues.filter((i) => i.id !== issue.id);
               d.resolvedTemp.push({ x: issue.x, y: issue.y });
-              state.approval = clamp(state.approval + issue.boost, 0, 100);
+              state.approval = clamp(state.approval + 1, 0, 100);
               updateHUD();
               renderStreetMap();
               renderCityMap();
-              showToast(`${issue.title} çözüldü! (+%${issue.boost} memnuniyet)`, 'success');
+              showToast(`${issue.title} çözüldü! (+%1 memnuniyet)`, 'success');
             }, 3000);
           }
         }
@@ -1195,8 +1200,8 @@ const p = BUILDING_PLOTS[fac.plot];
           showToast('Liman yalnızca sahil kenarındaki mahallelere kurulur: Sahil, Çınaraltı, Kordon, Sanayi.', 'warn');
           return;
         }
-        if (fac.coastal && d.facilities.some((f) => f.id === 'port')) {
-          showToast('Bu mahallede zaten liman var.', 'warn');
+        if (d.facilities.some((f) => f.id === fac.id)) {
+          showToast(`Bu mahallede zaten ${fac.name} var.`, 'warn');
           return;
         }
         const used = d.facilities.map((f) => f.plot);
@@ -1237,6 +1242,27 @@ renderCityMap();
         else if (state.taxRate < 10) state.approval = clamp(state.approval + 2, 0, 100);
         updateHUD();
         showToast(`Vergiler toplandı! +${formatMoney(income)}`, 'success');
+      }
+
+      function celebrate() {
+        const posts = [
+          ['@ayse_kaya', 'Tebrikler Başkanım! Yeni döneminiz hayırlı olsun 🎉'],
+          ['@mehmet34', 'Sandıktan hak eden çıktı, helal olsun! 👏'],
+          ['@mahalle_sesi', 'Şehir sizinle güzelleşiyor, nice dönemlere! 🌷'],
+          ['@zeynep_d', 'Parklar, tesisler derken gönlümüzü kazandınız ❤️']
+        ];
+        const card = $('social-card');
+        card.style.zIndex = 55;
+        posts.forEach(([user, text], i) => setTimeout(() => {
+          $('social-user').textContent = user;
+          $('social-tag').textContent = 'Tebrik';
+          $('social-text').textContent = text;
+          card.classList.replace('social-hidden', 'social-visible');
+        }, i * 3500));
+        setTimeout(() => {
+          card.classList.replace('social-visible', 'social-hidden');
+          card.style.zIndex = '';
+        }, posts.length * 3500);
       }
 
       function startSocialLoop() {
@@ -1302,6 +1328,7 @@ renderCityMap();
     if (!won || state.term === 2) endSave();
     const modal = $('modal-end');
     if (won) {
+      celebrate();
       for (let i = 0; i < 70; i++) {
         const c = document.createElement('div');
         c.style.cssText = `position:fixed;z-index:60;pointer-events:none;top:-12px;left:${Math.random() * 100}vw;width:8px;height:14px;background:hsl(${Math.random() * 360},90%,60%)`;
